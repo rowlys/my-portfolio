@@ -1,22 +1,24 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { usePathname } from "next/navigation";
 import { useReducedMotion } from "framer-motion";
 import { useGLTF } from "@react-three/drei";
-import { markIntroDone } from "./intro";
+import { IntroDots } from "./IntroDots";
+import { markIntroFalling, markIntroSettled } from "./intro";
+import { SETTLE_TIME } from "../transitions/menuTiming";
 
 const MODEL_URL = "/models/glasses-optimized.glb";
 const MIN_HOLD_MS = 450;
-const REVEAL_MS = 700;
 const LOAD_TIMEOUT_MS = 2500;
-const COLUMNS = 16;
-const ROWS = 11;
-
-const DOTS = Array.from({ length: COLUMNS * ROWS }, (_, index) => ({
-  key: index,
-  col: index % COLUMNS,
-}));
+const SINK_WATCHDOG_MS = SETTLE_TIME * 1000 + 1500;
 
 /**
  * Reads the model through the same cache entry the canvas uses, so the file is
@@ -59,7 +61,7 @@ export function IntroGate() {
 
   useEffect(() => {
     if (!play) {
-      markIntroDone();
+      markIntroSettled();
       return;
     }
 
@@ -80,23 +82,27 @@ export function IntroGate() {
   const loaded = timedOut || (fontsReady && modelReady);
 
   useEffect(() => {
-    if (!play || !visible || !loaded) return;
+    if (!play || !visible || !loaded || revealing) return;
 
     const remaining = Math.max(0, MIN_HOLD_MS - (performance.now() - startedAt.current));
-    const revealTimer = window.setTimeout(() => setRevealing(true), remaining);
-    const doneTimer = window.setTimeout(
-      () => {
-        setVisible(false);
-        markIntroDone();
-      },
-      remaining + (prefersReducedMotion ? 0 : REVEAL_MS),
-    );
+    const timer = window.setTimeout(() => setRevealing(true), remaining);
+    return () => window.clearTimeout(timer);
+  }, [play, visible, loaded, revealing]);
 
-    return () => {
-      window.clearTimeout(revealTimer);
-      window.clearTimeout(doneTimer);
-    };
-  }, [play, visible, loaded, prefersReducedMotion]);
+  // The dot field calls this once its holes have grown over the whole screen.
+  const handleRevealed = useCallback(() => {
+    setVisible(false);
+
+    if (prefersReducedMotion) {
+      markIntroSettled();
+      return;
+    }
+
+    markIntroFalling();
+    // Safety net: if the canvas never runs (no WebGL, failed model), the menu
+    // must not stay locked away forever.
+    window.setTimeout(markIntroSettled, SINK_WATCHDOG_MS);
+  }, [prefersReducedMotion]);
 
   const handleModelReady = useCallback(() => setModelReady(true), []);
 
@@ -109,12 +115,8 @@ export function IntroGate() {
           <ModelProbe onReady={handleModelReady} />
         </Suspense>
       )}
-      <div className={revealing ? "intro is-revealing" : "intro"} aria-hidden>
-        <div className="intro-dots">
-          {DOTS.map(({ key, col }) => (
-            <span key={key} className="intro-dot" style={{ "--col": col } as CSSProperties} />
-          ))}
-        </div>
+      <div className={mounted ? "intro is-live" : "intro"} aria-hidden>
+        {mounted && <IntroDots revealing={revealing} onRevealed={handleRevealed} />}
       </div>
     </>
   );

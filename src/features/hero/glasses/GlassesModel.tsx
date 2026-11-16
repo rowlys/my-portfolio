@@ -6,7 +6,7 @@ import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useReducedMotion } from "framer-motion";
 import { useThemeColors } from "@/hooks/useThemeColors";
-import { useIntroDone } from "../intro";
+import { markIntroSettled, useIntroPhase } from "../intro";
 import {
   SETTLE_TIME,
   ZOOM_LAMBDA,
@@ -19,7 +19,7 @@ const OUTLINE_WIDTH = 0.008;
 
 const REST_ROTATION: [number, number, number] = [0.3, 0.72, -0.95];
 const ACTIVE_ROTATION: [number, number, number] = [0.05, -0.15, 0.02];
-const SIDE_SPIN_ANGLE = Math.PI * -4;
+const SIDE_SPIN_ANGLE = Math.PI * -2;
 const WORLD_UP = new THREE.Vector3(0, 1, 0);
 const REST_POSITION_X = 0.3;
 const MAX_DELTA = 1 / 30;
@@ -102,7 +102,7 @@ export function GlassesModel({
   const { scene } = useGLTF(MODEL_PATH);
   const colors = useThemeColors();
   const prefersReducedMotion = useReducedMotion();
-  const introDone = useIntroDone();
+  const phase = useIntroPhase();
   const gradientMap = useMemo(() => createToonRamp(), []);
 
   const frameMaterial = useMemo(
@@ -207,7 +207,7 @@ export function GlassesModel({
     const delta = Math.min(rawDelta, MAX_DELTA);
     const t = state.clock.elapsedTime;
     if (tumbleStart.current === null) {
-      if (!introDone) {
+      if (phase === "boot") {
         if (!prefersReducedMotion) {
           group.current.position.y = FALL_START_Y_OFFSET;
         }
@@ -231,18 +231,32 @@ export function GlassesModel({
       group.current.rotation.set(REST_ROTATION[0], REST_ROTATION[1], REST_ROTATION[2]);
       settle = 1;
     }
-    if (settle >= 1) tumbleResolvedRef.current = true;
+    if (settle >= 1 && !tumbleResolvedRef.current) {
+      tumbleResolvedRef.current = true;
+      markIntroSettled();
+    }
 
     const idleX = prefersReducedMotion ? 0 : Math.sin(t * 0.2) * 0.15;
     const idleY = prefersReducedMotion ? 0 : Math.sin(t * 0.2 + 2) * 0.1;
     const idleZ = prefersReducedMotion ? 0 : Math.sin(t * 0.23 + 1) * 0.1;
+
+    // Still under water: sideways drift and a slow roll, both fading out as it lands.
+    const sink = prefersReducedMotion ? 0 : Math.max(0, 1 - settle);
+    const driftX = Math.sin(t * 0.85) * 0.3 * sink;
+    const driftZ = Math.sin(t * 0.7 + 1) * 0.2 * sink;
+    const roll = Math.sin(t * 1.35) * 0.22 * sink;
+    const pitch = Math.cos(t * 1.05) * 0.12 * sink;
 
     if (settle < 1) {
       const eased = 1 - Math.pow(1 - settle, 3);
       const spinAngle = SIDE_SPIN_ANGLE * (1 - eased);
       spinQuaternionRef.current.setFromAxisAngle(WORLD_UP, spinAngle);
       idleQuaternionRef.current.setFromEuler(
-        idleEulerRef.current.set(REST_ROTATION[0] + idleX, REST_ROTATION[1] + idleY, REST_ROTATION[2] + idleZ),
+        idleEulerRef.current.set(
+          REST_ROTATION[0] + idleX + pitch,
+          REST_ROTATION[1] + idleY,
+          REST_ROTATION[2] + idleZ + roll,
+        ),
       );
       group.current.quaternion.multiplyQuaternions(spinQuaternionRef.current, idleQuaternionRef.current);
     } else {
@@ -266,16 +280,19 @@ export function GlassesModel({
     }
 
     const idleWobbleY = prefersReducedMotion ? 0 : Math.sin(t * 0.5) * 0.015;
-    const targetPositionX = prefersReducedMotion || centered ? 0 : REST_POSITION_X;
-    group.current.position.x = THREE.MathUtils.damp(group.current.position.x, targetPositionX, 3.2, delta);
+    const sides = !prefersReducedMotion && !centered && phase === "settled";
+    const targetPositionX = (sides ? REST_POSITION_X : 0) + driftX;
+    const targetPositionY = idleWobbleY + Math.cos(t * 1.15) * 0.1 * sink;
+    group.current.position.x = THREE.MathUtils.damp(group.current.position.x, targetPositionX, 2.2, delta);
     if (active && !fallResolvedRef.current) {
       group.current.position.y = idleWobbleY;
 
       fallResolvedRef.current = true;
     } else {
-      group.current.position.y = THREE.MathUtils.damp(group.current.position.y, idleWobbleY, 3.2, delta);
+      // Slow, buoyant descent instead of a quick drop.
+      group.current.position.y = THREE.MathUtils.damp(group.current.position.y, targetPositionY, 1.15, delta);
     }
-    group.current.position.z = THREE.MathUtils.damp(group.current.position.z, 0, 3.2, delta);
+    group.current.position.z = THREE.MathUtils.damp(group.current.position.z, driftZ, 1.6, delta);
   });
 
   return (

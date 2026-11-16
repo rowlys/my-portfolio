@@ -4,7 +4,7 @@ import Link from "next/link";
 import { motion, useReducedMotion, type Easing } from "framer-motion";
 import { NAV_ITEMS, type Section } from "@/lib/navigation";
 import { ZOOM_NAV_EXIT_DURATION } from "../transitions/menuTiming";
-import { useIntroDone } from "./intro";
+import { useIntroPhase } from "./intro";
 
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
 const EXIT_TRANSITION = { duration: ZOOM_NAV_EXIT_DURATION, ease: [0.32, 0, 0.2, 1] as Easing };
@@ -54,7 +54,7 @@ function NavLink({
 
 export function NavList({ isActive }: { isActive: boolean }) {
   const prefersReducedMotion = useReducedMotion();
-  const introDone = useIntroDone();
+  const ready = useIntroPhase() === "settled";
 
   return (
     <motion.ul
@@ -74,7 +74,7 @@ export function NavList({ isActive }: { isActive: boolean }) {
           index={index}
           section={item.section}
           label={item.label}
-          ready={introDone}
+          ready={ready}
         />
       ))}
     </motion.ul>

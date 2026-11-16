@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useReducedMotion } from "framer-motion";
 import { ZOOM_LAMBDA, ZOOM_OUT_LAMBDA } from "../../transitions/menuTiming";
+import { useIntroPhase } from "../intro";
 import type { LensTarget } from "./GlassesModel";
 
 const IDLE_FILL_FRACTION = 0.65;
@@ -12,6 +13,8 @@ const IDLE_NDC_X = -0.3;
 const IDLE_NDC_Y = 0;
 const COMPACT_IDLE_FILL_FRACTION = 0.34;
 const COMPACT_IDLE_NDC_Y = 0.52;
+const LANDING_FILL_FRACTION = 0.5;
+const LANDING_SETTLE_LAMBDA = 1.6;
 const LENS_OVERSHOOT = 0.32;
 const MAX_DELTA = 1 / 30;
 
@@ -28,7 +31,10 @@ export function CameraRig({
 }) {
   const { camera, size } = useThree();
   const prefersReducedMotion = useReducedMotion();
+  const phase = useIntroPhase();
   const progress = useRef(active ? 1 : 0);
+  // 1 while the glasses are still landing dead centre, eased to 0 once the menu takes over.
+  const landing = useRef(1);
 
   const idlePosition = useRef(new THREE.Vector3());
   const idleLookAt = useRef(new THREE.Vector3());
@@ -48,13 +54,24 @@ export function CameraRig({
     const idleNdcX = centered ? 0 : IDLE_NDC_X;
     const idleNdcY = centered ? COMPACT_IDLE_NDC_Y : IDLE_NDC_Y;
 
+    landing.current = prefersReducedMotion
+      ? phase === "settled"
+        ? 0
+        : 1
+      : THREE.MathUtils.damp(landing.current, phase === "settled" ? 0 : 1, LANDING_SETTLE_LAMBDA, delta);
+    const rest = 1 - landing.current;
+
+    const fillFraction = THREE.MathUtils.lerp(LANDING_FILL_FRACTION, idleFillFraction, rest);
+    const ndcX = THREE.MathUtils.lerp(0, idleNdcX, rest);
+    const ndcY = THREE.MathUtils.lerp(0, idleNdcY, rest);
+
     const modelRadius = modelRadiusRef.current;
-    const idleDistance = modelRadius / (idleFillFraction * halfTan);
+    const idleDistance = modelRadius / (fillFraction * halfTan);
     const idleHalfHeight = idleDistance * halfTan;
     const idleHalfWidth = idleHalfHeight * aspect;
 
     idlePosition.current.set(0, 0, idleDistance);
-    idleLookAt.current.set(-idleNdcX * idleHalfWidth, -idleNdcY * idleHalfHeight, 0);
+    idleLookAt.current.set(-ndcX * idleHalfWidth, -ndcY * idleHalfHeight, 0);
 
     const targetProgress = active ? 1 : 0;
     const target = lensRef.current;

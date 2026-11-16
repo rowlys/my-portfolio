@@ -6,6 +6,7 @@ import { GlassesModel, type LensTarget } from "./GlassesModel";
 import { GlassesGlyph } from "./GlassesGlyph";
 import { CanvasBoundary } from "./CanvasBoundary";
 import { CameraRig } from "./CameraRig";
+import { useIntroPhase } from "../intro";
 
 export function GlassesCanvas({
   active = false,
@@ -16,6 +17,7 @@ export function GlassesCanvas({
 }) {
   const lensRef = useRef<LensTarget | null>(null);
   const modelRadiusRef = useRef(1);
+  const phase = useIntroPhase();
 
   return (
     <div className="pointer-events-none relative h-full w-full">
@@ -28,6 +30,7 @@ export function GlassesCanvas({
       >
         <Canvas
           dpr={[1, 2]}
+          frameloop={phase === "boot" ? "never" : "always"}
           gl={{ antialias: true, alpha: true }}
           camera={{ position: [0, 0, 6], fov: 32 }}
           style={{ pointerEvents: "none" }}
