@@ -5,6 +5,7 @@ import { motion, useReducedMotion, type Easing } from "framer-motion";
 import type { ExperienceEntry } from "@/lib/types";
 import { Panel, LABEL_CLASS } from "@/components/ui/Panel";
 import { CornerTicks } from "@/components/ui/CornerTicks";
+import { ScrollRail } from "@/components/ui/ScrollRail";
 
 const EASE: Easing = [0.16, 1, 0.3, 1];
 const PATH_DRAW_DURATION = 1.6;
@@ -155,6 +156,7 @@ function ExperienceCard({
 export function ExperienceSection({ experience }: { experience: ExperienceEntry[] }) {
   const prefersReducedMotion = useReducedMotion();
   const { containerRef, nodeRefs, points } = useAnchorPoints(experience.length);
+  const scrollerRef = useRef<HTMLDivElement>(null);
   const pathReady = points.length === experience.length && experience.length > 1;
   const pathD = pathReady ? boltPath(points) : undefined;
   const pathTransition = prefersReducedMotion
@@ -164,7 +166,10 @@ export function ExperienceSection({ experience }: { experience: ExperienceEntry[
   return (
     <div className="relative mx-auto w-full max-w-7xl flex-1 min-h-0 border border-foreground/25">
       <CornerTicks />
-      <div className="h-full w-full overflow-y-auto overflow-x-hidden px-3 py-6 sm:px-6 sm:py-8">
+      <div
+        ref={scrollerRef}
+        className="scroll-sleek h-full w-full overflow-y-auto overflow-x-hidden px-3 py-6 sm:px-6 sm:py-8"
+      >
         <div
           ref={containerRef}
           className="relative mx-auto flex w-full max-w-4xl flex-col gap-16 py-4 sm:gap-20 sm:py-6"
@@ -240,6 +245,7 @@ export function ExperienceSection({ experience }: { experience: ExperienceEntry[
           ))}
         </div>
       </div>
+      <ScrollRail target={scrollerRef} />
     </div>
   );
 }
