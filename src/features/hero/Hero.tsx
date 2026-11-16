@@ -7,6 +7,7 @@ import { NavList } from "./NavList";
 import { GlassesCanvas } from "./glasses/GlassesCanvas";
 import { RIPPLE_DELAY, RIPPLE_DURATION, ZOOM_NAV_EXIT_DURATION } from "../transitions/menuTiming";
 import { useSectionExiting } from "../transitions/sectionExit";
+import { useIntroDone } from "./intro";
 import { useIsDesktopLayout } from "@/hooks/useIsDesktopLayout";
 import { NAV_ITEMS } from "@/lib/navigation";
 import type { Profile } from "@/lib/types";
@@ -23,11 +24,15 @@ export function Hero({ profile }: { profile: Profile }) {
   const pathname = usePathname();
   const isActive = isSectionRoute(pathname);
   const isExiting = useSectionExiting();
+  const introDone = useIntroDone();
   const stageVisible = !isActive || isExiting;
   const isDesktop = useIsDesktopLayout();
 
   return (
-    <main className="relative flex min-h-dvh flex-col overflow-hidden bg-background text-foreground">
+    <main
+      inert={!introDone || undefined}
+      className="relative flex min-h-dvh flex-col overflow-hidden bg-background text-foreground"
+    >
       <RadialField />
 
       <motion.h1
@@ -36,7 +41,7 @@ export function Hero({ profile }: { profile: Profile }) {
         className={`absolute left-5 top-5 z-40 font-sans text-xs font-medium uppercase tracking-[0.3em] text-foreground sm:left-8 sm:top-8 ${
           isActive ? "pointer-events-none" : ""
         }`}
-        animate={{ opacity: prefersReducedMotion || !isActive ? 1 : 0 }}
+        animate={{ opacity: prefersReducedMotion || (!isActive && introDone) ? 1 : 0 }}
         transition={
           prefersReducedMotion || !isActive ? { duration: 0 } : { duration: ZOOM_NAV_EXIT_DURATION }
         }

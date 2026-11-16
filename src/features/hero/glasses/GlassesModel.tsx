@@ -6,6 +6,7 @@ import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useReducedMotion } from "framer-motion";
 import { useThemeColors } from "@/hooks/useThemeColors";
+import { useIntroDone } from "../intro";
 import {
   SETTLE_TIME,
   ZOOM_LAMBDA,
@@ -101,6 +102,7 @@ export function GlassesModel({
   const { scene } = useGLTF(MODEL_PATH);
   const colors = useThemeColors();
   const prefersReducedMotion = useReducedMotion();
+  const introDone = useIntroDone();
   const gradientMap = useMemo(() => createToonRamp(), []);
 
   const frameMaterial = useMemo(
@@ -205,6 +207,12 @@ export function GlassesModel({
     const delta = Math.min(rawDelta, MAX_DELTA);
     const t = state.clock.elapsedTime;
     if (tumbleStart.current === null) {
+      if (!introDone) {
+        if (!prefersReducedMotion) {
+          group.current.position.y = FALL_START_Y_OFFSET;
+        }
+        return;
+      }
       if (startsActiveRef.current) {
         tumbleStart.current = t - SETTLE_TIME - 2;
         group.current.rotation.set(ACTIVE_ROTATION[0], ACTIVE_ROTATION[1], ACTIVE_ROTATION[2]);

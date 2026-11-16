@@ -3,7 +3,6 @@
 import { Suspense, useRef } from "react";
 import { Canvas } from "@react-three/fiber";
 import { GlassesModel, type LensTarget } from "./GlassesModel";
-import { GlassesLoading } from "./GlassesLoading";
 import { GlassesGlyph } from "./GlassesGlyph";
 import { CanvasBoundary } from "./CanvasBoundary";
 import { CameraRig } from "./CameraRig";
@@ -36,7 +35,7 @@ export function GlassesCanvas({
           <ambientLight intensity={0.65} />
           <directionalLight position={[3, 4, 5]} intensity={2.4} />
           <directionalLight position={[-4, -2, -3]} intensity={0.4} />
-          <Suspense fallback={<GlassesLoading />}>
+          <Suspense fallback={null}>
             <GlassesModel active={active} centered={centered} lensRef={lensRef} modelRadiusRef={modelRadiusRef} />
           </Suspense>
           <CameraRig active={active} centered={centered} lensRef={lensRef} modelRadiusRef={modelRadiusRef} />

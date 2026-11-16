@@ -4,6 +4,7 @@ import Link from "next/link";
 import { motion, useReducedMotion, type Easing } from "framer-motion";
 import { NAV_ITEMS, type Section } from "@/lib/navigation";
 import { ZOOM_NAV_EXIT_DURATION } from "../transitions/menuTiming";
+import { useIntroDone } from "./intro";
 
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
 const EXIT_TRANSITION = { duration: ZOOM_NAV_EXIT_DURATION, ease: [0.32, 0, 0.2, 1] as Easing };
@@ -12,16 +13,18 @@ function NavLink({
   label,
   section,
   index,
+  ready,
 }: {
   label: string;
   section: Section;
   index: number;
+  ready: boolean;
 }) {
   return (
     <motion.li
       initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: index * 0.05, ease: EASE_OUT_EXPO }}
+      animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+      transition={ready ? { duration: 0.5, delay: index * 0.05, ease: EASE_OUT_EXPO } : { duration: 0 }}
     >
       <Link
         href={`/${section}`}
@@ -51,6 +54,7 @@ function NavLink({
 
 export function NavList({ isActive }: { isActive: boolean }) {
   const prefersReducedMotion = useReducedMotion();
+  const introDone = useIntroDone();
 
   return (
     <motion.ul
@@ -70,6 +74,7 @@ export function NavList({ isActive }: { isActive: boolean }) {
           index={index}
           section={item.section}
           label={item.label}
+          ready={introDone}
         />
       ))}
     </motion.ul>
