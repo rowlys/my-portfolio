@@ -7,6 +7,29 @@ import { LABEL_CLASS, DIVIDER_CLASS } from "@/components/ui/Panel";
 import { GalleryStage } from "@/components/ui/GalleryStage";
 
 const CROSSFADE = { duration: 0.25 };
+const INLINE_LINK = /^\[([^\]]+)\]\(([^)]+)\)$/;
+
+function renderSummary(summary: string) {
+  return summary.split(/(\[[^\]]+\]\([^)]+\))/g).map((part, index) => {
+    const link = INLINE_LINK.exec(part);
+
+    if (!link) {
+      return part;
+    }
+
+    return (
+      <a
+        key={index}
+        href={link[2]}
+        target="_blank"
+        rel="noreferrer"
+        className="text-accent underline decoration-accent/40 underline-offset-4 transition-colors duration-150 hover:decoration-accent"
+      >
+        {link[1]}
+      </a>
+    );
+  });
+}
 
 export function ProjectDossier({
   project,
@@ -48,7 +71,7 @@ export function ProjectDossier({
             {project.title}
           </h3>
           <p className="mt-3 text-sm normal-case leading-relaxed tracking-normal text-foreground/80 sm:text-base">
-            {project.summary}
+            {renderSummary(project.summary)}
           </p>
         </div>
 
