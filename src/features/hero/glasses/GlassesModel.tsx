@@ -12,6 +12,7 @@ import {
   ZOOM_LAMBDA,
   ZOOM_OUT_LAMBDA,
 } from "../../transitions/menuTiming";
+import type { DiscNdc } from "./CameraRig";
 
 const MODEL_PATH = "/models/glasses-optimized.glb";
 const TARGET_SIZE = 2.6;
@@ -96,12 +97,14 @@ export function GlassesModel({
   hoveredIndex = null,
   lensRef,
   modelRadiusRef,
+  discNdcRef,
 }: {
   active?: boolean;
   centered?: boolean;
   hoveredIndex?: number | null;
   lensRef?: RefObject<LensTarget | null>;
   modelRadiusRef?: RefObject<number>;
+  discNdcRef?: RefObject<DiscNdc>;
 }) {
   const group = useRef<THREE.Group>(null);
   const shadowGroup = useRef<THREE.Group>(null);
@@ -368,17 +371,21 @@ export function GlassesModel({
             : 0;
         mat.opacity = prefersReducedMotion
           ? targetShadowOpacity
-          : THREE.MathUtils.damp(mat.opacity, targetShadowOpacity, 5, delta);
+          : THREE.MathUtils.damp(mat.opacity, targetShadowOpacity, 10, delta);
         const showShadow = mat.opacity > 0.005;
         shadowGroup.current.visible = showShadow;
 
         if (maskMeshRef.current) {
           maskMeshRef.current.visible = showShadow;
           if (showShadow) {
-            // Align stencil disc exactly with the CSS background circle on z = SHADOW_OFFSET[2].
+            // Align stencil disc exactly with the live CSS background circle on z = SHADOW_OFFSET[2].
             const perspective = state.camera as THREE.PerspectiveCamera;
-            const ndcX = centered ? 0 : DESKTOP_DISC_NDC_X;
-            const ndcY = centered ? COMPACT_DISC_NDC_Y : DESKTOP_DISC_NDC_Y;
+            const ndcX = discNdcRef?.current ? discNdcRef.current.x : centered ? 0 : DESKTOP_DISC_NDC_X;
+            const ndcY = discNdcRef?.current
+              ? discNdcRef.current.y
+              : centered
+                ? COMPACT_DISC_NDC_Y
+                : DESKTOP_DISC_NDC_Y;
             rayPointRef.current.set(ndcX, ndcY, 0.5).unproject(perspective);
             rayDirRef.current.copy(rayPointRef.current).sub(perspective.position).normalize();
             const tPlane = (SHADOW_OFFSET[2] - perspective.position.z) / rayDirRef.current.z;

@@ -14,32 +14,47 @@ const IDLE_NDC_Y = 0;
 const COMPACT_IDLE_FILL_FRACTION = 0.29;
 const COMPACT_IDLE_NDC_Y = 0.58;
 const LANDING_FILL_FRACTION = 0.5;
-const LANDING_SETTLE_LAMBDA = 2.4;
+const CIRCLE_STAMP_HOLD = 0.42;
+const GLIDE_DURATION = 0.65;
+const MENU_WAKE_OFFSET = 0.24;
 const LENS_OVERSHOOT = 0.32;
-const LANDING_SETTLE_THRESHOLD = 0.1;
 const ZOOM_OUT_SETTLE_THRESHOLD = 0.055;
 const MAX_DELTA = 1 / 30;
+
+function easeInOutCubic(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+export type DiscNdc = { x: number; y: number };
 
 export function CameraRig({
   active,
   centered = false,
   lensRef,
   modelRadiusRef,
-  onIdleSettled,
+  discNdcRef,
+  discStageRef,
+  onLanded,
+  onMoveStart,
 }: {
   active: boolean;
   centered?: boolean;
   lensRef: RefObject<LensTarget | null>;
   modelRadiusRef: RefObject<number>;
-  onIdleSettled?: () => void;
+  discNdcRef?: RefObject<DiscNdc>;
+  discStageRef?: RefObject<HTMLDivElement | null>;
+  onLanded?: () => void;
+  onMoveStart?: () => void;
 }) {
   const { camera, size } = useThree();
   const prefersReducedMotion = useReducedMotion();
   const phase = useIntroPhase();
   const progress = useRef(active ? 1 : 0);
-  const idleNotifiedRef = useRef(false);
-  // 1 while the glasses are still landing dead centre, eased to 0 once the menu takes over.
-  const landing = useRef(1);
+  const landedNotifiedRef = useRef(false);
+  const moveNotifiedRef = useRef(false);
+  // Tracks elapsed time after landing: [0..CIRCLE_STAMP_HOLD] circle stamps in at center,
+  // then [CIRCLE_STAMP_HOLD..+GLIDE_DURATION] smooth ease-in-out glide to rest.
+  const postLandElapsedRef = useRef(active ? CIRCLE_STAMP_HOLD + GLIDE_DURATION : 0);
 
   const idlePosition = useRef(new THREE.Vector3());
   const idleLookAt = useRef(new THREE.Vector3());
@@ -59,16 +74,35 @@ export function CameraRig({
     const idleNdcX = centered ? 0 : IDLE_NDC_X;
     const idleNdcY = centered ? COMPACT_IDLE_NDC_Y : IDLE_NDC_Y;
 
-    landing.current = prefersReducedMotion
-      ? phase === "settled"
+    const totalIntroTime = CIRCLE_STAMP_HOLD + GLIDE_DURATION;
+    if (active) {
+      postLandElapsedRef.current = totalIntroTime;
+    } else if (phase === "settled" && postLandElapsedRef.current < totalIntroTime) {
+      postLandElapsedRef.current = prefersReducedMotion
+        ? totalIntroTime
+        : Math.min(totalIntroTime, postLandElapsedRef.current + delta);
+    }
+
+    const glideLinear =
+      phase !== "settled"
         ? 0
-        : 1
-      : THREE.MathUtils.damp(landing.current, phase === "settled" ? 0 : 1, LANDING_SETTLE_LAMBDA, delta);
-    const rest = 1 - landing.current;
+        : prefersReducedMotion
+          ? 1
+          : THREE.MathUtils.clamp((postLandElapsedRef.current - CIRCLE_STAMP_HOLD) / GLIDE_DURATION, 0, 1);
+    const rest = easeInOutCubic(glideLinear);
 
     const fillFraction = THREE.MathUtils.lerp(LANDING_FILL_FRACTION, idleFillFraction, rest);
     const ndcX = THREE.MathUtils.lerp(0, idleNdcX, rest);
     const ndcY = THREE.MathUtils.lerp(0, idleNdcY, rest);
+
+    if (discNdcRef?.current) {
+      discNdcRef.current.x = ndcX;
+      discNdcRef.current.y = ndcY;
+    }
+    if (discStageRef?.current) {
+      discStageRef.current.style.left = `${(ndcX + 1) * 50}%`;
+      discStageRef.current.style.top = `${(1 - ndcY) * 50}%`;
+    }
 
     const modelRadius = modelRadiusRef.current;
     const idleDistance = modelRadius / (fillFraction * halfTan);
@@ -89,15 +123,22 @@ export function CameraRig({
         : THREE.MathUtils.damp(progress.current, targetProgress, active ? ZOOM_LAMBDA : ZOOM_OUT_LAMBDA, delta);
     }
 
+    const readyForMenu =
+      Boolean(prefersReducedMotion) ||
+      postLandElapsedRef.current >= CIRCLE_STAMP_HOLD + MENU_WAKE_OFFSET;
+
     if (active || phase !== "settled") {
-      idleNotifiedRef.current = false;
-    } else if (
-      !idleNotifiedRef.current &&
-      landing.current < LANDING_SETTLE_THRESHOLD &&
-      progress.current < ZOOM_OUT_SETTLE_THRESHOLD
-    ) {
-      idleNotifiedRef.current = true;
-      onIdleSettled?.();
+      landedNotifiedRef.current = false;
+      moveNotifiedRef.current = false;
+    } else if (progress.current < ZOOM_OUT_SETTLE_THRESHOLD) {
+      if (!landedNotifiedRef.current) {
+        landedNotifiedRef.current = true;
+        onLanded?.();
+      }
+      if (!moveNotifiedRef.current && readyForMenu) {
+        moveNotifiedRef.current = true;
+        onMoveStart?.();
+      }
     }
 
     if (progress.current < 0.001 || !target) {

@@ -1,21 +1,50 @@
 "use client";
 
+import type { RefObject } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Halftone, RegMark } from "@/components/ui/Print";
 
-const SNAP_EASE = [0.16, 1, 0.3, 1] as const;
-
-export function RadialField({ showCollage = true }: { showCollage?: boolean }) {
+export function GlassesDisc({
+  show = true,
+  discStageRef,
+}: {
+  show?: boolean;
+  discStageRef?: RefObject<HTMLDivElement | null>;
+}) {
   const prefersReducedMotion = useReducedMotion();
-  const visible = Boolean(prefersReducedMotion) || showCollage;
+  const visible = Boolean(prefersReducedMotion) || show;
 
-  const snapTransition = (delay: number) =>
-    prefersReducedMotion
-      ? { duration: 0 }
-      : visible
-        ? { duration: 0.6, delay, ease: SNAP_EASE }
-        : { duration: 0.25, delay: 0 };
+  const snapTransition = prefersReducedMotion
+    ? { duration: 0 }
+    : visible
+      ? { duration: 0.35, delay: 0, ease: [0.22, 1, 0.36, 1] as const }
+      : { duration: 0.22, delay: 0 };
 
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
+      {/* Circular Stage centered directly behind the glasses (follows live NDC from CameraRig) */}
+      <div
+        ref={discStageRef}
+        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+      >
+        <div className="relative h-[28vh] w-[28vh] md:h-[min(38vw,54vh)] md:w-[min(38vw,54vh)]">
+          {/* Main disc with bold graphic green offset shadow */}
+          <motion.div
+            className="absolute inset-0 overflow-hidden rounded-full border-2 border-foreground/80 bg-[#e6dfd0] shadow-[8px_8px_0_var(--accent)] dark:bg-[#1c221d] md:shadow-[14px_14px_0_var(--accent)]"
+            initial={prefersReducedMotion ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.78 }}
+            animate={visible ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.78 }}
+            transition={snapTransition}
+          >
+            {/* Subtle inner halftone texture */}
+            <div className="absolute inset-0 bg-halftone text-foreground/[0.12] [mask-image:radial-gradient(circle_at_26%_26%,black_5%,transparent_72%)]" />
+          </motion.div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function RadialField() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
       {/* Base ambient ground */}
@@ -41,22 +70,6 @@ export function RadialField({ showCollage = true }: { showCollage?: boolean }) {
           <span className="pr-24">BASTEN ANDIKA SALIM</span>
           <span className="pr-24">BASTEN ANDIKA SALIM</span>
           <span className="pr-24">BASTEN ANDIKA SALIM</span>
-        </div>
-      </div>
-
-      {/* Circular Stage centered directly behind the glasses */}
-      <div className="absolute left-1/2 top-[21%] -translate-x-1/2 -translate-y-1/2 md:left-[30%] md:top-1/2">
-        <div className="relative h-[28vh] w-[28vh] md:h-[min(38vw,54vh)] md:w-[min(38vw,54vh)]">
-          {/* Main disc with bold graphic green offset shadow + subtle inner hover shadow */}
-          <motion.div
-            className="absolute inset-0 overflow-hidden rounded-full border-2 border-foreground/80 bg-[#e6dfd0] shadow-[8px_8px_0_var(--accent)] dark:bg-[#1c221d] md:shadow-[14px_14px_0_var(--accent)]"
-            initial={prefersReducedMotion ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.88 }}
-            animate={visible ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.88 }}
-            transition={snapTransition(0.04)}
-          >
-            {/* Subtle inner halftone texture */}
-            <div className="absolute inset-0 bg-halftone text-foreground/[0.12] [mask-image:radial-gradient(circle_at_26%_26%,black_5%,transparent_72%)]" />
-          </motion.div>
         </div>
       </div>
 

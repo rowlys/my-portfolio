@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
-import { RadialField } from "./RadialField";
+import { GlassesDisc, RadialField } from "./RadialField";
 import { NavList } from "./NavList";
 import { GlassesCanvas } from "./glasses/GlassesCanvas";
 import { RIPPLE_DELAY, RIPPLE_DURATION, ZOOM_NAV_EXIT_DURATION } from "../transitions/menuTiming";
@@ -13,7 +13,7 @@ import { useIsDesktopLayout } from "@/hooks/useIsDesktopLayout";
 import { NAV_ITEMS } from "@/lib/navigation";
 import type { Profile } from "@/lib/types";
 
-const STAGE_CLASSES = "pointer-events-none absolute inset-0 z-20 h-full w-full";
+const STAGE_CLASSES = "pointer-events-none absolute inset-0 z-30 h-full w-full";
 const TAG_CLIP = "polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%)";
 
 function isSectionRoute(pathname: string): boolean {
@@ -36,29 +36,42 @@ export function Hero({ profile }: { profile: Profile }) {
   const stageVisible = !isActive || isExiting;
   const isDesktop = useIsDesktopLayout();
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-  const [idleSettled, setIdleSettled] = useState(false);
+  const [discShown, setDiscShown] = useState(false);
+  const [menuStarted, setMenuStarted] = useState(false);
   const [prevIsActive, setPrevIsActive] = useState(isActive);
+  const discStageRef = useRef<HTMLDivElement>(null);
+  const discNdcRef = useRef({ x: 0, y: 0 });
 
   if (isActive !== prevIsActive) {
     setPrevIsActive(isActive);
     if (isActive) {
-      setIdleSettled(false);
+      setDiscShown(false);
+      setMenuStarted(false);
       setHoveredIndex(null);
     }
   }
 
-  // Safety net: if WebGL never renders (fallback glyph), don't lock the menu away.
+  // Safety net: if WebGL never renders (fallback glyph), don't lock the disc or menu away.
   useEffect(() => {
-    if (!settled || isActive || idleSettled) return;
-    const timer = window.setTimeout(() => setIdleSettled(true), 2400);
+    if (!settled || isActive || menuStarted) return;
+    const timer = window.setTimeout(() => {
+      setDiscShown(true);
+      setMenuStarted(true);
+    }, 2400);
     return () => window.clearTimeout(timer);
-  }, [settled, isActive, idleSettled]);
+  }, [settled, isActive, menuStarted]);
 
-  const handleIdleSettled = useCallback(() => {
-    setIdleSettled(true);
+  const handleLanded = useCallback(() => {
+    setDiscShown(true);
   }, []);
 
-  const menuReady = settled && !isActive && (Boolean(prefersReducedMotion) || idleSettled);
+  const handleMoveStart = useCallback(() => {
+    setDiscShown(true);
+    setMenuStarted(true);
+  }, []);
+
+  const discVisible = settled && !isActive && (Boolean(prefersReducedMotion) || discShown);
+  const menuReady = settled && !isActive && (Boolean(prefersReducedMotion) || menuStarted);
   const { first, rest } = splitName(profile.name);
   const chromeVisible = prefersReducedMotion ? !isActive : menuReady;
   const chromeTransition =
@@ -71,7 +84,7 @@ export function Hero({ profile }: { profile: Profile }) {
       inert={!settled || undefined}
       className="relative flex min-h-dvh flex-col overflow-hidden bg-background text-foreground"
     >
-      <RadialField showCollage={menuReady} />
+      <RadialField />
 
       {/* Desktop Title-Screen Nameplate (top-left) */}
       <motion.header
@@ -128,8 +141,8 @@ export function Hero({ profile }: { profile: Profile }) {
         </div>
       </motion.footer>
 
-      {/* Main Navigation Stage (mobile vertical title screen / desktop 3D radial fan) */}
-      <div className="relative z-30 flex flex-1 flex-col items-center px-5 pb-7 pt-[37vh] sm:px-8 md:pointer-events-none md:absolute md:inset-0 md:p-0">
+      {/* Main Navigation Stage (behind the circular disc so buttons emerge out from under it) */}
+      <div className="relative z-10 flex flex-1 flex-col items-center px-5 pb-7 pt-[37vh] sm:px-8 md:pointer-events-none md:absolute md:inset-0 md:p-0">
         {/* Mobile Nameplate (directly under glasses stage) */}
         <motion.header
           aria-hidden={isActive}
@@ -190,6 +203,9 @@ export function Hero({ profile }: { profile: Profile }) {
         </motion.footer>
       </div>
 
+      {/* Circular Disc Stage (above buttons, below 3D glasses) */}
+      <GlassesDisc show={discVisible} discStageRef={discStageRef} />
+
       {/* 3D Glasses Stage */}
       <motion.div
         aria-hidden
@@ -205,7 +221,10 @@ export function Hero({ profile }: { profile: Profile }) {
           active={isActive}
           centered={!isDesktop}
           hoveredIndex={isDesktop && !isActive ? hoveredIndex : null}
-          onIdleSettled={handleIdleSettled}
+          discNdcRef={discNdcRef}
+          discStageRef={discStageRef}
+          onLanded={handleLanded}
+          onMoveStart={handleMoveStart}
         />
       </motion.div>
     </main>

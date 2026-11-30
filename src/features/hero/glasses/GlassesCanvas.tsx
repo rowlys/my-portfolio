@@ -1,23 +1,29 @@
 "use client";
 
-import { Suspense, useRef } from "react";
+import { Suspense, useRef, type RefObject } from "react";
 import { Canvas } from "@react-three/fiber";
 import { GlassesModel, type LensTarget } from "./GlassesModel";
 import { GlassesGlyph } from "./GlassesGlyph";
 import { CanvasBoundary } from "./CanvasBoundary";
-import { CameraRig } from "./CameraRig";
+import { CameraRig, type DiscNdc } from "./CameraRig";
 import { useIntroPhase } from "../intro";
 
 export function GlassesCanvas({
   active = false,
   centered = false,
   hoveredIndex = null,
-  onIdleSettled,
+  discNdcRef,
+  discStageRef,
+  onLanded,
+  onMoveStart,
 }: {
   active?: boolean;
   centered?: boolean;
   hoveredIndex?: number | null;
-  onIdleSettled?: () => void;
+  discNdcRef?: RefObject<DiscNdc>;
+  discStageRef?: RefObject<HTMLDivElement | null>;
+  onLanded?: () => void;
+  onMoveStart?: () => void;
 }) {
   const lensRef = useRef<LensTarget | null>(null);
   const modelRadiusRef = useRef(1);
@@ -49,6 +55,7 @@ export function GlassesCanvas({
               hoveredIndex={hoveredIndex}
               lensRef={lensRef}
               modelRadiusRef={modelRadiusRef}
+              discNdcRef={discNdcRef}
             />
           </Suspense>
           <CameraRig
@@ -56,7 +63,10 @@ export function GlassesCanvas({
             centered={centered}
             lensRef={lensRef}
             modelRadiusRef={modelRadiusRef}
-            onIdleSettled={onIdleSettled}
+            discNdcRef={discNdcRef}
+            discStageRef={discStageRef}
+            onLanded={onLanded}
+            onMoveStart={onMoveStart}
           />
         </Canvas>
       </CanvasBoundary>
