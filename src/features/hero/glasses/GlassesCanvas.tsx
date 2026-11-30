@@ -11,9 +11,13 @@ import { useIntroPhase } from "../intro";
 export function GlassesCanvas({
   active = false,
   centered = false,
+  hoveredIndex = null,
+  onIdleSettled,
 }: {
   active?: boolean;
   centered?: boolean;
+  hoveredIndex?: number | null;
+  onIdleSettled?: () => void;
 }) {
   const lensRef = useRef<LensTarget | null>(null);
   const modelRadiusRef = useRef(1);
@@ -31,7 +35,7 @@ export function GlassesCanvas({
         <Canvas
           dpr={[1, 2]}
           frameloop={phase === "boot" ? "never" : "always"}
-          gl={{ antialias: true, alpha: true }}
+          gl={{ antialias: true, alpha: true, stencil: true }}
           camera={{ position: [0, 0, 6], fov: 32 }}
           style={{ pointerEvents: "none" }}
         >
@@ -39,9 +43,21 @@ export function GlassesCanvas({
           <directionalLight position={[3, 4, 5]} intensity={2.4} />
           <directionalLight position={[-4, -2, -3]} intensity={0.4} />
           <Suspense fallback={null}>
-            <GlassesModel active={active} centered={centered} lensRef={lensRef} modelRadiusRef={modelRadiusRef} />
+            <GlassesModel
+              active={active}
+              centered={centered}
+              hoveredIndex={hoveredIndex}
+              lensRef={lensRef}
+              modelRadiusRef={modelRadiusRef}
+            />
           </Suspense>
-          <CameraRig active={active} centered={centered} lensRef={lensRef} modelRadiusRef={modelRadiusRef} />
+          <CameraRig
+            active={active}
+            centered={centered}
+            lensRef={lensRef}
+            modelRadiusRef={modelRadiusRef}
+            onIdleSettled={onIdleSettled}
+          />
         </Canvas>
       </CanvasBoundary>
     </div>

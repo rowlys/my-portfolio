@@ -21,10 +21,13 @@ const REST_ROTATION: [number, number, number] = [0.3, 0.72, -0.95];
 const ACTIVE_ROTATION: [number, number, number] = [0.05, -0.15, 0.02];
 const SIDE_SPIN_ANGLE = Math.PI * -2;
 const WORLD_UP = new THREE.Vector3(0, 1, 0);
-const REST_POSITION_X = 0.3;
 const MAX_DELTA = 1 / 30;
 
 const FALL_START_Y_OFFSET = 8;
+const SHADOW_OFFSET: [number, number, number] = [0.22, -0.24, -0.55];
+const DESKTOP_DISC_NDC_X = -0.4;
+const DESKTOP_DISC_NDC_Y = 0;
+const COMPACT_DISC_NDC_Y = 0.58;
 
 function createOutlineGeometry(geometry: THREE.BufferGeometry, width: number) {
   const outlineGeometry = geometry.clone();
@@ -90,15 +93,19 @@ function createToonRamp() {
 export function GlassesModel({
   active = false,
   centered = false,
+  hoveredIndex = null,
   lensRef,
   modelRadiusRef,
 }: {
   active?: boolean;
   centered?: boolean;
+  hoveredIndex?: number | null;
   lensRef?: RefObject<LensTarget | null>;
   modelRadiusRef?: RefObject<number>;
 }) {
   const group = useRef<THREE.Group>(null);
+  const shadowGroup = useRef<THREE.Group>(null);
+  const maskMeshRef = useRef<THREE.Mesh>(null);
   const { scene } = useGLTF(MODEL_PATH);
   const colors = useThemeColors();
   const prefersReducedMotion = useReducedMotion();
@@ -120,8 +127,35 @@ export function GlassesModel({
       }),
     [],
   );
+  const maskMaterial = useMemo(
+    () =>
+      new THREE.MeshBasicMaterial({
+        colorWrite: false,
+        depthWrite: false,
+        stencilWrite: true,
+        stencilRef: 1,
+        stencilFunc: THREE.AlwaysStencilFunc,
+        stencilZPass: THREE.ReplaceStencilOp,
+      }),
+    [],
+  );
+  const shadowMaterial = useMemo(
+    () =>
+      new THREE.MeshBasicMaterial({
+        color: 0x000000,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        stencilWrite: true,
+        stencilRef: 1,
+        stencilFunc: THREE.EqualStencilFunc,
+      }),
+    [],
+  );
+  const maskGeometry = useMemo(() => new THREE.CircleGeometry(1, 72), []);
 
-  const { wrapper: model, lensTarget, modelRadius } = useMemo(() => {
+  const { wrapper: model, shadowWrapper: shadowModel, lensTarget, modelRadius } = useMemo(() => {
     const clone = scene.clone(true);
     const box = new THREE.Box3().setFromObject(clone);
     const center = box.getCenter(new THREE.Vector3());
@@ -133,6 +167,18 @@ export function GlassesModel({
     const wrapper = new THREE.Group();
     wrapper.add(clone);
     wrapper.scale.setScalar(scale);
+
+    const shadowClone = scene.clone(true);
+    shadowClone.position.sub(center);
+    shadowClone.traverse((child) => {
+      if (child instanceof THREE.Mesh) {
+        child.material = shadowMaterial;
+        child.renderOrder = -2;
+      }
+    });
+    const shadowWrapper = new THREE.Group();
+    shadowWrapper.add(shadowClone);
+    shadowWrapper.scale.setScalar(scale);
 
     const meshes: THREE.Mesh[] = [];
     clone.traverse((child) => {
@@ -177,13 +223,21 @@ export function GlassesModel({
       .setFromObject(wrapper)
       .getBoundingSphere(new THREE.Sphere()).radius;
 
-    return { wrapper, lensTarget, modelRadius };
-  }, [scene, frameMaterial, lensMaterial, outlineMaterial]);
+    return { wrapper, shadowWrapper, lensTarget, modelRadius };
+  }, [scene, frameMaterial, lensMaterial, outlineMaterial, shadowMaterial]);
 
   useEffect(() => {
     if (lensRef) lensRef.current = lensTarget;
     if (modelRadiusRef) modelRadiusRef.current = modelRadius;
   }, [lensTarget, lensRef, modelRadius, modelRadiusRef]);
+
+  const shadowMaterialRef = useRef<THREE.MeshBasicMaterial | null>(null);
+  const rayPointRef = useRef(new THREE.Vector3());
+  const rayDirRef = useRef(new THREE.Vector3());
+
+  useEffect(() => {
+    shadowMaterialRef.current = shadowMaterial;
+  }, [shadowMaterial]);
 
   useEffect(() => {
     frameMaterial.color.set(colors.foreground);
@@ -262,8 +316,13 @@ export function GlassesModel({
     } else {
       const lambda = 4.6;
 
-      const restRotX = REST_ROTATION[0] + idleX;
-      const restRotY = REST_ROTATION[1] + idleY;
+      // Subtle gaze tilt toward the hovered menu item on the right-hand fan.
+      const hoverNorm = hoveredIndex !== null ? (hoveredIndex - 1.5) / 1.5 : 0;
+      const hoverPitch = !prefersReducedMotion && hoveredIndex !== null ? hoverNorm * 0.1 : 0;
+      const hoverYaw = !prefersReducedMotion && hoveredIndex !== null ? 0.15 : 0;
+
+      const restRotX = REST_ROTATION[0] + idleX + hoverPitch;
+      const restRotY = REST_ROTATION[1] + idleY + hoverYaw;
       const restRotZ = REST_ROTATION[2] + idleZ;
 
       const targetActiveBlend = active ? 1 : 0;
@@ -280,8 +339,7 @@ export function GlassesModel({
     }
 
     const idleWobbleY = prefersReducedMotion ? 0 : Math.sin(t * 0.5) * 0.015;
-    const sides = !prefersReducedMotion && !centered && phase === "settled";
-    const targetPositionX = (sides ? REST_POSITION_X : 0) + driftX;
+    const targetPositionX = driftX;
     const targetPositionY = idleWobbleY + Math.cos(t * 1.15) * 0.1 * sink;
     group.current.position.x = THREE.MathUtils.damp(group.current.position.x, targetPositionX, 2.2, delta);
     if (active && !fallResolvedRef.current) {
@@ -293,12 +351,78 @@ export function GlassesModel({
       group.current.position.y = THREE.MathUtils.damp(group.current.position.y, targetPositionY, 1.15, delta);
     }
     group.current.position.z = THREE.MathUtils.damp(group.current.position.z, driftZ, 1.6, delta);
+
+    if (shadowGroup.current) {
+      shadowGroup.current.position.set(
+        group.current.position.x + SHADOW_OFFSET[0],
+        group.current.position.y + SHADOW_OFFSET[1],
+        group.current.position.z + SHADOW_OFFSET[2],
+      );
+      shadowGroup.current.quaternion.copy(group.current.quaternion);
+
+      const mat = shadowMaterialRef.current;
+      if (mat) {
+        const targetShadowOpacity =
+          phase === "settled" && !active
+            ? Math.max(0, 1 - activeBlend.current * 2.5)
+            : 0;
+        mat.opacity = prefersReducedMotion
+          ? targetShadowOpacity
+          : THREE.MathUtils.damp(mat.opacity, targetShadowOpacity, 5, delta);
+        const showShadow = mat.opacity > 0.005;
+        shadowGroup.current.visible = showShadow;
+
+        if (maskMeshRef.current) {
+          maskMeshRef.current.visible = showShadow;
+          if (showShadow) {
+            // Align stencil disc exactly with the CSS background circle on z = SHADOW_OFFSET[2].
+            const perspective = state.camera as THREE.PerspectiveCamera;
+            const ndcX = centered ? 0 : DESKTOP_DISC_NDC_X;
+            const ndcY = centered ? COMPACT_DISC_NDC_Y : DESKTOP_DISC_NDC_Y;
+            rayPointRef.current.set(ndcX, ndcY, 0.5).unproject(perspective);
+            rayDirRef.current.copy(rayPointRef.current).sub(perspective.position).normalize();
+            const tPlane = (SHADOW_OFFSET[2] - perspective.position.z) / rayDirRef.current.z;
+            maskMeshRef.current.position
+              .copy(perspective.position)
+              .addScaledVector(rayDirRef.current, tPlane);
+            maskMeshRef.current.quaternion.copy(perspective.quaternion);
+
+            const camForward = rayPointRef.current;
+            perspective.getWorldDirection(camForward);
+            const depth = rayDirRef.current
+              .copy(maskMeshRef.current.position)
+              .sub(perspective.position)
+              .dot(camForward);
+            const halfTan = Math.tan(THREE.MathUtils.degToRad(perspective.fov) / 2);
+            const viewH = 2 * depth * halfTan;
+            const viewW = viewH * (state.size.width / state.size.height);
+            const borderInset = (2 / Math.max(1, state.size.height)) * viewH;
+            const radius = centered
+              ? 0.14 * viewH - borderInset
+              : Math.min(0.19 * viewW, 0.27 * viewH) - borderInset;
+            maskMeshRef.current.scale.setScalar(Math.max(0.01, radius));
+          }
+        }
+      }
+    }
   });
 
   return (
-    <group ref={group} rotation={REST_ROTATION}>
-      <primitive object={model} />
-    </group>
+    <>
+      <mesh
+        ref={maskMeshRef}
+        geometry={maskGeometry}
+        material={maskMaterial}
+        renderOrder={-3}
+        visible={false}
+      />
+      <group ref={shadowGroup} rotation={REST_ROTATION} visible={false}>
+        <primitive object={shadowModel} />
+      </group>
+      <group ref={group} rotation={REST_ROTATION}>
+        <primitive object={model} />
+      </group>
+    </>
   );
 }
 

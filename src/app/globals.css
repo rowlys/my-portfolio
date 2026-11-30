@@ -26,6 +26,7 @@
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-display: var(--font-bebas-neue);
+  --font-hero-menu: var(--font-hero-menu);
 }
 
 @media (prefers-color-scheme: dark) {

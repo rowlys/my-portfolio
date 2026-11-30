@@ -1,70 +1,70 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
+import { Halftone, RegMark } from "@/components/ui/Print";
 
-const RING_RADII = [10, 18, 27, 37, 48, 60, 73, 88] as const;
-const ACCENT_RING_INDEX = 3;
-const ACCENT_PULSE_OPACITY: number[] = [0.16, 0.28, 0.16];
-const ACCENT_STATIC_OPACITY = 0.22;
-const FOCUS = { x: 50, y: 50 } as const;
+const SNAP_EASE = [0.16, 1, 0.3, 1] as const;
 
-export function RadialField() {
+export function RadialField({ showCollage = true }: { showCollage?: boolean }) {
   const prefersReducedMotion = useReducedMotion();
+  const visible = Boolean(prefersReducedMotion) || showCollage;
+
+  const snapTransition = (delay: number) =>
+    prefersReducedMotion
+      ? { duration: 0 }
+      : visible
+        ? { duration: 0.6, delay, ease: SNAP_EASE }
+        : { duration: 0.25, delay: 0 };
 
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+      {/* Base ambient ground */}
       <div
         className="absolute inset-0"
         style={{
-          background: `radial-gradient(120% 120% at ${FOCUS.x}% ${FOCUS.y}%, var(--background) 45%, var(--background-deep) 100%)`,
+          background:
+            "radial-gradient(120% 120% at 30% 50%, var(--background) 45%, var(--background-deep) 100%)",
         }}
       />
-      <svg
-        className="absolute inset-0 h-full w-full"
-        viewBox="0 0 100 100"
-        preserveAspectRatio="xMidYMid slice"
-      >
-        {RING_RADII.map((radius, index) => {
-          if (index === ACCENT_RING_INDEX) {
-            return (
-              <motion.circle
-                key={radius}
-                cx={FOCUS.x}
-                cy={FOCUS.y}
-                r={radius}
-                fill="none"
-                stroke="var(--accent)"
-                strokeWidth={1.75}
-                vectorEffect="non-scaling-stroke"
-                initial={false}
-                animate={{
-                  strokeOpacity: prefersReducedMotion ? ACCENT_STATIC_OPACITY : ACCENT_PULSE_OPACITY,
-                }}
-                transition={
-                  prefersReducedMotion
-                    ? { duration: 0 }
-                    : { duration: 7, repeat: Infinity, ease: "easeInOut" }
-                }
-              />
-            );
-          }
 
-          const isOutermost = index >= RING_RADII.length - 2;
-          return (
-            <circle
-              key={radius}
-              cx={FOCUS.x}
-              cy={FOCUS.y}
-              r={radius}
-              fill="none"
-              stroke="var(--foreground)"
-              strokeWidth={1}
-              strokeOpacity={isOutermost ? 0.05 : 0.08}
-              vectorEffect="non-scaling-stroke"
-            />
-          );
-        })}
-      </svg>
+      {/* Subtle ambient halftone wash */}
+      <Halftone className="inset-0 text-foreground/[0.12] [mask-image:radial-gradient(ellipse_75%_75%_at_80%_20%,black_10%,transparent_75%)]" />
+      <Halftone className="inset-0 text-foreground/[0.09] [mask-image:radial-gradient(ellipse_60%_60%_at_18%_82%,black_10%,transparent_72%)]" />
+
+      {/* Oversized ghosted marquee watermark */}
+      <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 select-none overflow-hidden opacity-[0.045]">
+        <div
+          className="animate-marquee-rtl flex w-max whitespace-nowrap font-hero-menu text-[clamp(8rem,22vw,20rem)] font-black italic uppercase leading-none tracking-[-0.03em] text-foreground"
+          style={{ animationDuration: "48s" }}
+        >
+          <span className="pr-24">BASTEN ANDIKA SALIM</span>
+          <span className="pr-24">BASTEN ANDIKA SALIM</span>
+          <span className="pr-24">BASTEN ANDIKA SALIM</span>
+          <span className="pr-24">BASTEN ANDIKA SALIM</span>
+        </div>
+      </div>
+
+      {/* Circular Stage centered directly behind the glasses */}
+      <div className="absolute left-1/2 top-[21%] -translate-x-1/2 -translate-y-1/2 md:left-[30%] md:top-1/2">
+        <div className="relative h-[28vh] w-[28vh] md:h-[min(38vw,54vh)] md:w-[min(38vw,54vh)]">
+          {/* Main disc with bold graphic green offset shadow + subtle inner hover shadow */}
+          <motion.div
+            className="absolute inset-0 overflow-hidden rounded-full border-2 border-foreground/80 bg-[#e6dfd0] shadow-[8px_8px_0_var(--accent)] dark:bg-[#1c221d] md:shadow-[14px_14px_0_var(--accent)]"
+            initial={prefersReducedMotion ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.88 }}
+            animate={visible ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.88 }}
+            transition={snapTransition(0.04)}
+          >
+            {/* Subtle inner halftone texture */}
+            <div className="absolute inset-0 bg-halftone text-foreground/[0.12] [mask-image:radial-gradient(circle_at_26%_26%,black_5%,transparent_72%)]" />
+          </motion.div>
+        </div>
+      </div>
+
+      {/* Corner registration marks */}
+      <RegMark className="left-3 top-3 text-foreground/30 sm:left-4 sm:top-4" />
+      <RegMark className="right-3 top-3 text-foreground/30 sm:right-4 sm:top-4" />
+      <RegMark className="bottom-3 left-3 text-foreground/30 sm:bottom-4 sm:left-4" />
+      <RegMark className="bottom-3 right-3 text-foreground/30 sm:bottom-4 sm:right-4" />
     </div>
   );
 }

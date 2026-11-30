@@ -8,14 +8,16 @@ import { ZOOM_LAMBDA, ZOOM_OUT_LAMBDA } from "../../transitions/menuTiming";
 import { useIntroPhase } from "../intro";
 import type { LensTarget } from "./GlassesModel";
 
-const IDLE_FILL_FRACTION = 0.65;
-const IDLE_NDC_X = -0.3;
+const IDLE_FILL_FRACTION = 0.54;
+const IDLE_NDC_X = -0.4;
 const IDLE_NDC_Y = 0;
-const COMPACT_IDLE_FILL_FRACTION = 0.34;
-const COMPACT_IDLE_NDC_Y = 0.52;
+const COMPACT_IDLE_FILL_FRACTION = 0.29;
+const COMPACT_IDLE_NDC_Y = 0.58;
 const LANDING_FILL_FRACTION = 0.5;
-const LANDING_SETTLE_LAMBDA = 1.6;
+const LANDING_SETTLE_LAMBDA = 2.4;
 const LENS_OVERSHOOT = 0.32;
+const LANDING_SETTLE_THRESHOLD = 0.1;
+const ZOOM_OUT_SETTLE_THRESHOLD = 0.055;
 const MAX_DELTA = 1 / 30;
 
 export function CameraRig({
@@ -23,16 +25,19 @@ export function CameraRig({
   centered = false,
   lensRef,
   modelRadiusRef,
+  onIdleSettled,
 }: {
   active: boolean;
   centered?: boolean;
   lensRef: RefObject<LensTarget | null>;
   modelRadiusRef: RefObject<number>;
+  onIdleSettled?: () => void;
 }) {
   const { camera, size } = useThree();
   const prefersReducedMotion = useReducedMotion();
   const phase = useIntroPhase();
   const progress = useRef(active ? 1 : 0);
+  const idleNotifiedRef = useRef(false);
   // 1 while the glasses are still landing dead centre, eased to 0 once the menu takes over.
   const landing = useRef(1);
 
@@ -82,6 +87,17 @@ export function CameraRig({
       progress.current = prefersReducedMotion
         ? targetProgress
         : THREE.MathUtils.damp(progress.current, targetProgress, active ? ZOOM_LAMBDA : ZOOM_OUT_LAMBDA, delta);
+    }
+
+    if (active || phase !== "settled") {
+      idleNotifiedRef.current = false;
+    } else if (
+      !idleNotifiedRef.current &&
+      landing.current < LANDING_SETTLE_THRESHOLD &&
+      progress.current < ZOOM_OUT_SETTLE_THRESHOLD
+    ) {
+      idleNotifiedRef.current = true;
+      onIdleSettled?.();
     }
 
     if (progress.current < 0.001 || !target) {

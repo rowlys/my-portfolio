@@ -1,5 +1,6 @@
 "use client";
 
+import { useCallback, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 import { RadialField } from "./RadialField";
@@ -13,10 +14,17 @@ import { NAV_ITEMS } from "@/lib/navigation";
 import type { Profile } from "@/lib/types";
 
 const STAGE_CLASSES = "pointer-events-none absolute inset-0 z-20 h-full w-full";
+const TAG_CLIP = "polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%)";
 
 function isSectionRoute(pathname: string): boolean {
   const segment = pathname.replace(/^\//, "");
   return NAV_ITEMS.some((item) => item.section === segment);
+}
+
+function splitName(fullName: string): { first: string; rest: string } {
+  const parts = fullName.trim().split(/\s+/);
+  if (parts.length <= 1) return { first: fullName, rest: "" };
+  return { first: parts[0], rest: parts.slice(1).join(" ") };
 }
 
 export function Hero({ profile }: { profile: Profile }) {
@@ -27,34 +35,162 @@ export function Hero({ profile }: { profile: Profile }) {
   const settled = useIntroPhase() === "settled";
   const stageVisible = !isActive || isExiting;
   const isDesktop = useIsDesktopLayout();
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [idleSettled, setIdleSettled] = useState(false);
+  const [prevIsActive, setPrevIsActive] = useState(isActive);
+
+  if (isActive !== prevIsActive) {
+    setPrevIsActive(isActive);
+    if (isActive) {
+      setIdleSettled(false);
+      setHoveredIndex(null);
+    }
+  }
+
+  // Safety net: if WebGL never renders (fallback glyph), don't lock the menu away.
+  useEffect(() => {
+    if (!settled || isActive || idleSettled) return;
+    const timer = window.setTimeout(() => setIdleSettled(true), 2400);
+    return () => window.clearTimeout(timer);
+  }, [settled, isActive, idleSettled]);
+
+  const handleIdleSettled = useCallback(() => {
+    setIdleSettled(true);
+  }, []);
+
+  const menuReady = settled && !isActive && (Boolean(prefersReducedMotion) || idleSettled);
+  const { first, rest } = splitName(profile.name);
+  const chromeVisible = prefersReducedMotion ? !isActive : menuReady;
+  const chromeTransition =
+    prefersReducedMotion || !isActive
+      ? { duration: 0.45, ease: [0.22, 1, 0.36, 1] as const }
+      : { duration: ZOOM_NAV_EXIT_DURATION };
 
   return (
     <main
       inert={!settled || undefined}
       className="relative flex min-h-dvh flex-col overflow-hidden bg-background text-foreground"
     >
-      <RadialField />
+      <RadialField showCollage={menuReady} />
 
-      <motion.h1
+      {/* Desktop Title-Screen Nameplate (top-left) */}
+      <motion.header
         aria-hidden={isActive}
         inert={isActive || undefined}
-        className={`absolute left-5 top-5 z-40 font-sans text-xs font-medium uppercase tracking-[0.3em] text-foreground sm:left-8 sm:top-8 ${
+        className={`hidden md:flex md:flex-col md:items-start absolute left-8 top-8 z-40 select-none ${
           isActive ? "pointer-events-none" : ""
         }`}
-        animate={{ opacity: prefersReducedMotion || (!isActive && settled) ? 1 : 0 }}
-        transition={
-          prefersReducedMotion || !isActive ? { duration: 0 } : { duration: ZOOM_NAV_EXIT_DURATION }
-        }
+        initial={false}
+        animate={{ opacity: chromeVisible ? 1 : 0, y: chromeVisible ? 0 : -10 }}
+        transition={prefersReducedMotion ? { duration: 0 } : chromeTransition}
       >
-        { profile.name }
-      </motion.h1>
+        <h1 className="font-display text-[clamp(2rem,3vw,2.75rem)] leading-[0.86] uppercase tracking-[0.04em] text-foreground">
+          <span className="block">{first}</span>
+          {rest && <span className="block text-foreground/75">{rest}</span>}
+        </h1>
+        <p
+          style={{ clipPath: TAG_CLIP }}
+          className="mt-2.5 bg-foreground py-1 pl-2.5 pr-4 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-background"
+        >
+          {profile.tagline}
+        </p>
+      </motion.header>
 
-      <div className="relative flex flex-1 flex-col items-center px-6 pb-14 pt-[42vh] sm:px-10 md:grid md:grid-cols-[minmax(0,1fr)_auto] md:justify-items-stretch md:gap-x-[6vw] md:py-20 md:pr-[10vw]">
-        <nav aria-label="Main menu" className="w-full max-w-xl md:col-start-2">
-          <NavList isActive={isActive} />
+      {/* Desktop Bottom-Left HUD Quick Links */}
+      <motion.footer
+        aria-hidden={isActive}
+        inert={isActive || undefined}
+        className={`hidden md:flex md:flex-col md:gap-2 absolute bottom-8 left-8 z-40 ${
+          isActive ? "pointer-events-none" : ""
+        }`}
+        initial={false}
+        animate={{ opacity: chromeVisible ? 1 : 0, y: chromeVisible ? 0 : 10 }}
+        transition={prefersReducedMotion ? { duration: 0 } : chromeTransition}
+      >
+        <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em]">
+          {profile.links.map((link, i) => (
+            <span key={link.label} className="inline-flex items-center gap-3">
+              {i > 0 && (
+                <span aria-hidden className="text-foreground/25">
+                  /
+                </span>
+              )}
+              <a
+                href={link.href}
+                target={link.href.startsWith("http") ? "_blank" : undefined}
+                rel={link.href.startsWith("http") ? "noreferrer noopener" : undefined}
+                className="text-foreground/65 transition-colors duration-150 hover:text-accent focus-visible:text-accent focus-visible:outline-none focus-visible:underline"
+              >
+                {link.label}
+              </a>
+            </span>
+          ))}
+        </div>
+      </motion.footer>
+
+      {/* Main Navigation Stage (mobile vertical title screen / desktop 3D radial fan) */}
+      <div className="relative z-30 flex flex-1 flex-col items-center px-5 pb-7 pt-[37vh] sm:px-8 md:pointer-events-none md:absolute md:inset-0 md:p-0">
+        {/* Mobile Nameplate (directly under glasses stage) */}
+        <motion.header
+          aria-hidden={isActive}
+          inert={isActive || undefined}
+          className={`mb-5 flex w-full max-w-sm flex-col items-center text-center md:hidden ${
+            isActive ? "pointer-events-none" : ""
+          }`}
+          initial={false}
+          animate={{ opacity: chromeVisible ? 1 : 0, y: chromeVisible ? 0 : 8 }}
+          transition={prefersReducedMotion ? { duration: 0 } : chromeTransition}
+        >
+          <p className="font-display text-3xl leading-[0.9] uppercase tracking-[0.05em] text-foreground">
+            {profile.name}
+          </p>
+          <p
+            style={{ clipPath: TAG_CLIP }}
+            className="mt-1.5 bg-foreground py-0.5 pl-2.5 pr-4 font-mono text-[9.5px] uppercase tracking-[0.16em] text-background"
+          >
+            {profile.tagline}
+          </p>
+        </motion.header>
+
+        <nav
+          aria-label="Main menu"
+          className="w-full max-w-sm md:pointer-events-none md:absolute md:left-[30%] md:top-1/2 md:w-auto md:max-w-none"
+        >
+          <NavList isActive={isActive} ready={menuReady} onHoverChange={setHoveredIndex} />
         </nav>
+
+        {/* Mobile Bottom HUD Quick Links */}
+        <motion.footer
+          aria-hidden={isActive}
+          inert={isActive || undefined}
+          className={`mt-auto flex items-center gap-3 pt-6 font-mono text-[10px] uppercase tracking-[0.2em] md:hidden ${
+            isActive ? "pointer-events-none" : ""
+          }`}
+          initial={false}
+          animate={{ opacity: chromeVisible ? 1 : 0 }}
+          transition={prefersReducedMotion ? { duration: 0 } : chromeTransition}
+        >
+          {profile.links.map((link, i) => (
+            <span key={link.label} className="inline-flex items-center gap-3">
+              {i > 0 && (
+                <span aria-hidden className="text-foreground/25">
+                  /
+                </span>
+              )}
+              <a
+                href={link.href}
+                target={link.href.startsWith("http") ? "_blank" : undefined}
+                rel={link.href.startsWith("http") ? "noreferrer noopener" : undefined}
+                className="text-foreground/65 transition-colors duration-150 hover:text-accent focus-visible:text-accent focus-visible:outline-none focus-visible:underline"
+              >
+                {link.label}
+              </a>
+            </span>
+          ))}
+        </motion.footer>
       </div>
 
+      {/* 3D Glasses Stage */}
       <motion.div
         aria-hidden
         className={STAGE_CLASSES}
@@ -65,7 +201,12 @@ export function Hero({ profile }: { profile: Profile }) {
             : { delay: RIPPLE_DELAY + RIPPLE_DURATION, duration: 0 }
         }
       >
-        <GlassesCanvas active={isActive} centered={!isDesktop} />
+        <GlassesCanvas
+          active={isActive}
+          centered={!isDesktop}
+          hoveredIndex={isDesktop && !isActive ? hoveredIndex : null}
+          onIdleSettled={handleIdleSettled}
+        />
       </motion.div>
     </main>
   );
