@@ -23,7 +23,7 @@ export default function ProjectsPage() {
   );
 
   return (
-    <SectionOverlay title="Projects" fillViewport>
+    <SectionOverlay title="Projects" bare>
       <ProjectsSection projects={projects} renderedContent={renderedContent} />
     </SectionOverlay>
   );

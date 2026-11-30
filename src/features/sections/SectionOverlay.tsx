@@ -26,10 +26,12 @@ export function SectionOverlay({
   title,
   children,
   fillViewport = false,
+  bare = false,
 }: {
   title: string;
   children: ReactNode;
   fillViewport?: boolean;
+  bare?: boolean;
 }) {
   const prefersReducedMotion = useReducedMotion();
   const router = useRouter();
@@ -126,39 +128,43 @@ export function SectionOverlay({
     >
       <motion.div
         className={`absolute inset-0 flex flex-col items-center overflow-y-auto bg-background ${
-          fillViewport ? "justify-start" : "justify-center"
+          fillViewport || bare ? "justify-start" : "justify-center"
         }`}
         style={prefersReducedMotion ? undefined : { clipPath }}
       >
         <BackLink
           ref={backRef}
           href="/"
-          className="absolute left-5 top-5 sm:left-8 sm:top-8"
+          className={`absolute left-5 z-20 sm:left-8 ${bare ? "top-5 sm:top-6" : "top-5 sm:top-8"}`}
           onNavigate={handleBackLinkNavigate}
         >
           ← Menu
         </BackLink>
 
-        <div
-          className={`flex flex-col items-center ${
-            fillViewport ? "h-full w-full pb-4 pt-20 sm:pt-24" : ""
-          }`}
-        >
-          <h1
-            className={`shrink-0 px-6 text-center font-display uppercase leading-[0.85] tracking-[-0.025em] text-foreground ${
-              fillViewport ? "text-[clamp(2rem,7vw,4rem)]" : "text-[clamp(3rem,14vw,10rem)]"
-            }`}
-          >
-            {title}
-          </h1>
+        {bare ? (
+          <div className="relative flex h-full w-full min-h-0 flex-col">{children}</div>
+        ) : (
           <div
-            className={`mt-6 text-center font-sans text-sm uppercase tracking-[0.2em] text-foreground ${
-              fillViewport ? "flex w-full min-h-0 flex-1 flex-col px-4 sm:px-8" : "w-full max-w-2xl px-6"
+            className={`flex flex-col items-center ${
+              fillViewport ? "h-full w-full pb-4 pt-20 sm:pt-24" : ""
             }`}
           >
-            {children}
+            <h1
+              className={`shrink-0 px-6 text-center font-display uppercase leading-[0.85] tracking-[-0.025em] text-foreground ${
+                fillViewport ? "text-[clamp(2rem,7vw,4rem)]" : "text-[clamp(3rem,14vw,10rem)]"
+              }`}
+            >
+              {title}
+            </h1>
+            <div
+              className={`mt-6 text-center font-sans text-sm uppercase tracking-[0.2em] text-foreground ${
+                fillViewport ? "flex w-full min-h-0 flex-1 flex-col px-4 sm:px-8" : "w-full max-w-2xl px-6"
+              }`}
+            >
+              {children}
+            </div>
           </div>
-        </div>
+        )}
       </motion.div>
 
       {!prefersReducedMotion && diagonal > 0 && (

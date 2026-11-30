@@ -8,7 +8,13 @@ type Metrics = { progress: number; size: number };
  * A thin overlay scrollbar drawn next to a scroll container. The thumb colour
  * shifts from light to deep accent as you move through the content.
  */
-export function ScrollRail({ target }: { target: RefObject<HTMLElement | null> }) {
+export function ScrollRail({
+  target,
+  contentKey,
+}: {
+  target: RefObject<HTMLElement | null>;
+  contentKey?: string;
+}) {
   const [metrics, setMetrics] = useState<Metrics>({ progress: 0, size: 0 });
 
   useEffect(() => {
@@ -17,25 +23,32 @@ export function ScrollRail({ target }: { target: RefObject<HTMLElement | null> }
 
     const update = () => {
       const max = el.scrollHeight - el.clientHeight;
-      const size = max > 0 ? el.clientHeight / el.scrollHeight : 0;
-      const progress = max > 0 ? el.scrollTop / max : 0;
+      const size = max > 2 ? el.clientHeight / el.scrollHeight : 0;
+      const progress = max > 2 ? el.scrollTop / max : 0;
       setMetrics((prev) =>
         prev.size === size && prev.progress === progress ? prev : { progress, size },
       );
     };
 
     const frame = requestAnimationFrame(update);
-    const observer = new ResizeObserver(update);
-    observer.observe(el);
-    if (el.firstElementChild) observer.observe(el.firstElementChild);
+    const resizeObserver = new ResizeObserver(update);
+    resizeObserver.observe(el);
+    if (el.firstElementChild) resizeObserver.observe(el.firstElementChild);
+
+    const mutationObserver = new MutationObserver(() => {
+      requestAnimationFrame(update);
+    });
+    mutationObserver.observe(el, { childList: true, subtree: true });
+
     el.addEventListener("scroll", update, { passive: true });
 
     return () => {
       cancelAnimationFrame(frame);
-      observer.disconnect();
+      resizeObserver.disconnect();
+      mutationObserver.disconnect();
       el.removeEventListener("scroll", update);
     };
-  }, [target]);
+  }, [target, contentKey]);
 
   if (metrics.size <= 0 || metrics.size >= 1) return null;
 
