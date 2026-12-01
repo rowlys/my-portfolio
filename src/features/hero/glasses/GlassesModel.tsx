@@ -24,7 +24,7 @@ const SIDE_SPIN_ANGLE = Math.PI * -2;
 const WORLD_UP = new THREE.Vector3(0, 1, 0);
 const MAX_DELTA = 1 / 30;
 
-const FALL_START_Y_OFFSET = 8;
+export const FALL_START_Y_OFFSET = 8;
 const SHADOW_OFFSET: [number, number, number] = [0.22, -0.24, -0.55];
 const DESKTOP_DISC_NDC_X = -0.4;
 const DESKTOP_DISC_NDC_Y = 0;
@@ -97,6 +97,7 @@ export function GlassesModel({
   hoveredIndex = null,
   lensRef,
   modelRadiusRef,
+  glassesPosRef,
   discNdcRef,
 }: {
   active?: boolean;
@@ -104,6 +105,7 @@ export function GlassesModel({
   hoveredIndex?: number | null;
   lensRef?: RefObject<LensTarget | null>;
   modelRadiusRef?: RefObject<number>;
+  glassesPosRef?: RefObject<THREE.Vector3>;
   discNdcRef?: RefObject<DiscNdc>;
 }) {
   const group = useRef<THREE.Group>(null);
@@ -332,6 +334,9 @@ export function GlassesModel({
       activeBlend.current = prefersReducedMotion
         ? targetActiveBlend
         : THREE.MathUtils.damp(activeBlend.current, targetActiveBlend, active ? ZOOM_LAMBDA : ZOOM_OUT_LAMBDA, delta);
+      if (!active && activeBlend.current < 0.004) {
+        activeBlend.current = 0;
+      }
       const targetRotX = THREE.MathUtils.lerp(restRotX, ACTIVE_ROTATION[0], activeBlend.current);
       const targetRotY = THREE.MathUtils.lerp(restRotY, ACTIVE_ROTATION[1], activeBlend.current);
       const targetRotZ = THREE.MathUtils.lerp(restRotZ, ACTIVE_ROTATION[2], activeBlend.current);
@@ -354,6 +359,9 @@ export function GlassesModel({
       group.current.position.y = THREE.MathUtils.damp(group.current.position.y, targetPositionY, 1.15, delta);
     }
     group.current.position.z = THREE.MathUtils.damp(group.current.position.z, driftZ, 1.6, delta);
+    if (glassesPosRef?.current) {
+      glassesPosRef.current.copy(group.current.position);
+    }
 
     if (shadowGroup.current) {
       shadowGroup.current.position.set(
@@ -366,7 +374,7 @@ export function GlassesModel({
       const mat = shadowMaterialRef.current;
       if (mat) {
         const targetShadowOpacity =
-          phase === "settled" && !active
+          phase !== "boot" && !active
             ? Math.max(0, 1 - activeBlend.current * 2.5)
             : 0;
         mat.opacity = prefersReducedMotion
@@ -404,9 +412,13 @@ export function GlassesModel({
             const viewH = 2 * depth * halfTan;
             const viewW = viewH * (state.size.width / state.size.height);
             const borderInset = (2 / Math.max(1, state.size.height)) * viewH;
-            const radius = centered
-              ? 0.14 * viewH - borderInset
-              : Math.min(0.19 * viewW, 0.27 * viewH) - borderInset;
+            const liveDiameterPx = discNdcRef?.current.diameterPx ?? 0;
+            const radius =
+              liveDiameterPx > 0
+                ? ((liveDiameterPx * 0.5) / Math.max(1, state.size.height)) * viewH - borderInset
+                : centered
+                  ? 0.14 * viewH - borderInset
+                  : Math.min(0.19 * viewW, 0.27 * viewH) - borderInset;
             maskMeshRef.current.scale.setScalar(Math.max(0.01, radius));
           }
         }

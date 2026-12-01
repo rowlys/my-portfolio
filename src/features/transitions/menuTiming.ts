@@ -2,7 +2,8 @@ export const FALL_DURATION = 3.5;
 export const SETTLE_TIME = FALL_DURATION;
 
 export const ZOOM_LAMBDA = 3.2;
-export const ZOOM_OUT_LAMBDA = 1.6;
+export const ZOOM_OUT_LAMBDA = 2.6;
+export const ZOOM_OUT_DURATION = 1.25;
 
 export const ZOOM_SETTLE_DELAY = 1.1;
 export const BACKGROUND_FADE_DURATION = 0.3;

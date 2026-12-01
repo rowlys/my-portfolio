@@ -225,8 +225,10 @@ export function NavList({
       inert={!interactive || undefined}
       style={
         {
-          "--fan-rx": "clamp(12rem, min(35vh, 25vw), 24rem)",
-          "--fan-ry": "clamp(11.5rem, 34vh, 21.5rem)",
+          // Circle outer radius is 27vmin + 14px shadow, so anchoring the fan at
+          // 32vmin + 24px guarantees a consistent clearance gap at every viewport size.
+          "--fan-rx": "calc(32vmin + 24px)",
+          "--fan-ry": "calc(31vmin + 16px)",
         } as CSSProperties
       }
       className={`relative flex w-full origin-center flex-col items-stretch gap-y-2.5 sm:gap-y-3 md:block md:h-0 md:w-0 md:origin-left ${

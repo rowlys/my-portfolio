@@ -1,8 +1,9 @@
 "use client";
 
 import { Suspense, useRef, type RefObject } from "react";
+import * as THREE from "three";
 import { Canvas } from "@react-three/fiber";
-import { GlassesModel, type LensTarget } from "./GlassesModel";
+import { FALL_START_Y_OFFSET, GlassesModel, type LensTarget } from "./GlassesModel";
 import { GlassesGlyph } from "./GlassesGlyph";
 import { CanvasBoundary } from "./CanvasBoundary";
 import { CameraRig, type DiscNdc } from "./CameraRig";
@@ -27,6 +28,7 @@ export function GlassesCanvas({
 }) {
   const lensRef = useRef<LensTarget | null>(null);
   const modelRadiusRef = useRef(1);
+  const glassesPosRef = useRef(new THREE.Vector3(0, FALL_START_Y_OFFSET, 0));
   const phase = useIntroPhase();
 
   return (
@@ -55,6 +57,7 @@ export function GlassesCanvas({
               hoveredIndex={hoveredIndex}
               lensRef={lensRef}
               modelRadiusRef={modelRadiusRef}
+              glassesPosRef={glassesPosRef}
               discNdcRef={discNdcRef}
             />
           </Suspense>
@@ -63,6 +66,7 @@ export function GlassesCanvas({
             centered={centered}
             lensRef={lensRef}
             modelRadiusRef={modelRadiusRef}
+            glassesPosRef={glassesPosRef}
             discNdcRef={discNdcRef}
             discStageRef={discStageRef}
             onLanded={onLanded}

@@ -32,7 +32,8 @@ export function Hero({ profile }: { profile: Profile }) {
   const pathname = usePathname();
   const isActive = isSectionRoute(pathname);
   const isExiting = useSectionExiting();
-  const settled = useIntroPhase() === "settled";
+  const introPhase = useIntroPhase();
+  const settled = introPhase === "settled";
   const stageVisible = !isActive || isExiting;
   const isDesktop = useIsDesktopLayout();
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
@@ -40,7 +41,7 @@ export function Hero({ profile }: { profile: Profile }) {
   const [menuStarted, setMenuStarted] = useState(false);
   const [prevIsActive, setPrevIsActive] = useState(isActive);
   const discStageRef = useRef<HTMLDivElement>(null);
-  const discNdcRef = useRef({ x: 0, y: 0 });
+  const discNdcRef = useRef({ x: 0, y: 0, diameterPx: 0 });
 
   if (isActive !== prevIsActive) {
     setPrevIsActive(isActive);
@@ -70,7 +71,8 @@ export function Hero({ profile }: { profile: Profile }) {
     setMenuStarted(true);
   }, []);
 
-  const discVisible = settled && !isActive && (Boolean(prefersReducedMotion) || discShown);
+  const discVisible =
+    introPhase !== "boot" && !isActive && (introPhase !== "settled" || Boolean(prefersReducedMotion) || discShown);
   const menuReady = settled && !isActive && (Boolean(prefersReducedMotion) || menuStarted);
   const { first, rest } = splitName(profile.name);
   const chromeVisible = prefersReducedMotion ? !isActive : menuReady;

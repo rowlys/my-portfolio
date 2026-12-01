@@ -1,6 +1,6 @@
 "use client";
 
-import type { RefObject } from "react";
+import { useMemo, type RefObject } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Halftone, RegMark } from "@/components/ui/Print";
 
@@ -14,26 +14,38 @@ export function GlassesDisc({
   const prefersReducedMotion = useReducedMotion();
   const visible = Boolean(prefersReducedMotion) || show;
 
-  const snapTransition = prefersReducedMotion
+  // Start off the top edge (where the glasses begin their fall) so it never flashes
+  // at center before CameraRig projects the first frame.
+  const initialStageStyle = useMemo(
+    () => ({
+      transform: prefersReducedMotion
+        ? "translate3d(-50%, -50%, 0)"
+        : "translate3d(-50%, -220%, 0)",
+    }),
+    [prefersReducedMotion],
+  );
+
+  const fadeTransition = prefersReducedMotion
     ? { duration: 0 }
     : visible
-      ? { duration: 0.35, delay: 0, ease: [0.22, 1, 0.36, 1] as const }
-      : { duration: 0.22, delay: 0 };
+      ? { duration: 0.25, ease: [0.22, 1, 0.36, 1] as const }
+      : { duration: 0.2 };
 
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
       {/* Circular Stage centered directly behind the glasses (follows live NDC from CameraRig) */}
       <div
         ref={discStageRef}
-        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+        className="absolute left-1/2 top-1/2 h-[28vh] w-[28vh] will-change-transform md:h-[min(38vw,54vh)] md:w-[min(38vw,54vh)]"
+        style={initialStageStyle}
       >
-        <div className="relative h-[28vh] w-[28vh] md:h-[min(38vw,54vh)] md:w-[min(38vw,54vh)]">
+        <div className="relative h-full w-full">
           {/* Main disc with bold graphic green offset shadow */}
           <motion.div
             className="absolute inset-0 overflow-hidden rounded-full border-2 border-foreground/80 bg-[#e6dfd0] shadow-[8px_8px_0_var(--accent)] dark:bg-[#1c221d] md:shadow-[14px_14px_0_var(--accent)]"
-            initial={prefersReducedMotion ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.78 }}
-            animate={visible ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.78 }}
-            transition={snapTransition}
+            initial={false}
+            animate={visible ? { opacity: 1 } : { opacity: 0 }}
+            transition={fadeTransition}
           >
             {/* Subtle inner halftone texture */}
             <div className="absolute inset-0 bg-halftone text-foreground/[0.12] [mask-image:radial-gradient(circle_at_26%_26%,black_5%,transparent_72%)]" />
