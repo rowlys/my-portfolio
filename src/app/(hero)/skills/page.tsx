@@ -3,7 +3,7 @@ import path from "path";
 import type { Metadata } from "next";
 import { SectionOverlay } from "@/features/sections/SectionOverlay";
 import { SkillsSection } from "./SkillsSection";
-import { skillCategories } from "@/content/skills";
+import { skillCategories, skillDescriptions } from "@/content/skills";
 import { profile } from "@/content/profile";
 import { SKILL_ICON_FILE } from "@/content/skillIcons";
 import { sectionMetadata } from "@/lib/seo";
@@ -28,8 +28,12 @@ export default function SkillsPage() {
   const skillIcons = readSkillIcons();
 
   return (
-    <SectionOverlay title="Skills" fillViewport>
-      <SkillsSection skillCategories={skillCategories} skillIcons={skillIcons} />
+    <SectionOverlay title="Skills" bare>
+      <SkillsSection
+        skillCategories={skillCategories}
+        skillIcons={skillIcons}
+        skillDescriptions={skillDescriptions}
+      />
     </SectionOverlay>
   );
 }
