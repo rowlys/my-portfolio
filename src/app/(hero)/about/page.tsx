@@ -12,7 +12,7 @@ export const metadata: Metadata = sectionMetadata(
 
 export default function AboutPage() {
   return (
-    <SectionOverlay title="About">
+    <SectionOverlay title="About" bare>
       <AboutSection profile={profile} />
     </SectionOverlay>
   );
