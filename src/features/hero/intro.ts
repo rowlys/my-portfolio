@@ -39,6 +39,10 @@ function getServerSnapshot(): IntroPhase {
   return "boot";
 }
 
+export function getIntroPhase(): IntroPhase {
+  return phase;
+}
+
 export function useIntroPhase() {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }

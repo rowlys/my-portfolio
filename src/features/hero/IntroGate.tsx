@@ -8,11 +8,12 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useReducedMotion } from "framer-motion";
 import { useGLTF } from "@react-three/drei";
 import { IntroDots } from "./IntroDots";
-import { markIntroFalling, markIntroSettled } from "./intro";
+import { getIntroPhase, markIntroFalling, markIntroSettled } from "./intro";
 import { SETTLE_TIME } from "../transitions/menuTiming";
 
 const MODEL_URL = "/models/glasses-optimized.glb";
@@ -50,7 +51,7 @@ function useHydrated() {
 export function IntroGate() {
   const pathname = usePathname();
   const prefersReducedMotion = useReducedMotion();
-  const [play] = useState(() => pathname === "/");
+  const [play] = useState(() => pathname === "/arcade" && getIntroPhase() === "boot");
   const mounted = useHydrated();
   const [fontsReady, setFontsReady] = useState(false);
   const [modelReady, setModelReady] = useState(false);
@@ -115,8 +116,14 @@ export function IntroGate() {
           <ModelProbe onReady={handleModelReady} />
         </Suspense>
       )}
-      <div className={mounted ? "intro is-live" : "intro"} aria-hidden>
+      <div className={mounted ? "intro is-live" : "intro"} aria-hidden={false}>
         {mounted && <IntroDots revealing={revealing} onRevealed={handleRevealed} />}
+        <Link
+          href="/"
+          className="fixed bottom-6 right-6 z-50 inline-flex min-h-10 items-center border border-background/40 bg-foreground/90 px-4 py-2 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-background transition-opacity duration-150 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
+        >
+          Skip to Scroll View
+        </Link>
       </div>
     </>
   );

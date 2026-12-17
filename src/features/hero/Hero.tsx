@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 import { GlassesDisc, RadialField } from "./RadialField";
@@ -87,6 +88,25 @@ export function Hero({ profile }: { profile: Profile }) {
       className="relative flex min-h-dvh flex-col overflow-hidden bg-background text-foreground"
     >
       <RadialField />
+
+      {/* Switch back to sleek scrollable default */}
+      <motion.div
+        aria-hidden={isActive}
+        inert={isActive || undefined}
+        className={`absolute right-5 top-5 z-40 sm:right-8 sm:top-8 ${
+          isActive ? "pointer-events-none" : ""
+        }`}
+        initial={false}
+        animate={{ opacity: chromeVisible ? 1 : 0, y: chromeVisible ? 0 : -8 }}
+        transition={prefersReducedMotion ? { duration: 0 } : chromeTransition}
+      >
+        <Link
+          href="/"
+          className="inline-flex min-h-10 items-center gap-2 border border-foreground/25 bg-panel/90 px-3.5 py-2 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-foreground transition-colors duration-150 hover:border-accent hover:bg-accent hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          <span>Scroll View</span>
+        </Link>
+      </motion.div>
 
       {/* Desktop Title-Screen Nameplate (top-left) */}
       <motion.header
