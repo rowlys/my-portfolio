@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { motion, useReducedMotion, type Easing } from "framer-motion";
 import type { Profile } from "@/lib/types";
-import { Halftone, RegMark } from "@/components/ui/Print";
+import { Halftone } from "@/components/ui/Print";
 import { ScrollRail } from "@/components/ui/ScrollRail";
 
 const GPA_SCALE = 4.0;
@@ -187,7 +187,6 @@ export function AboutSection({ profile }: { profile: Profile }) {
       <Halftone
         className="bottom-0 left-0 h-56 w-56 text-accent/[0.07] [mask-image:radial-gradient(circle_at_bottom_left,black,transparent_70%)] sm:h-72 sm:w-72"
       />
-      <RegMark className="bottom-4 right-5 hidden sm:block" />
 
       {/* Top HUD bar aligned with SectionOverlay's ← Menu link */}
       <header className="relative z-10 flex h-14 shrink-0 items-center justify-between border-b border-foreground/15 bg-background/95 pl-28 pr-4 sm:h-16 sm:pl-36 sm:pr-8">

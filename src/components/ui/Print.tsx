@@ -28,20 +28,6 @@ export function Sticker({
   );
 }
 
-/** A printer's registration crosshair: the mark that proves the plates line up. */
-export function RegMark({ className = "" }: { className?: string }) {
-  return (
-    <svg
-      aria-hidden
-      viewBox="0 0 24 24"
-      className={`pointer-events-none absolute h-4 w-4 text-foreground/45 ${className}`}
-    >
-      <circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" strokeWidth="1" />
-      <path d="M12 1v22M1 12h22" stroke="currentColor" strokeWidth="1" />
-    </svg>
-  );
-}
-
 /** Flat cut-paper parallelogram used as a collage layer. */
 export function Shard({
   className = "",

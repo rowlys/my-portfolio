@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion, type Easing } from "framer-motion";
 import type { SkillCategory } from "@/lib/types";
-import { Halftone, RegMark } from "@/components/ui/Print";
+import { Halftone } from "@/components/ui/Print";
 
 const EASE_OUT_EXPO: Easing = [0.16, 1, 0.3, 1];
 const TAB_CLIP = "polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%)";
@@ -551,7 +551,6 @@ export function SkillsSection({
       {/* Subtle print atmosphere */}
       <Halftone className="right-0 top-14 h-64 w-64 text-foreground/[0.045] [mask-image:radial-gradient(circle_at_top_right,black,transparent_72%)] sm:h-80 sm:w-80" />
       <Halftone className="bottom-0 left-0 h-56 w-56 text-accent/[0.07] [mask-image:radial-gradient(circle_at_bottom_left,black,transparent_70%)] sm:h-72 sm:w-72" />
-      <RegMark className="bottom-4 right-5 hidden sm:block" />
 
       {/* Top HUD bar aligned with SectionOverlay's ← Menu link */}
       <header className="relative z-10 flex h-14 shrink-0 items-center justify-between border-b border-foreground/15 bg-background/95 pl-28 pr-4 sm:h-16 sm:pl-36 sm:pr-8">

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, useReducedMotion } from "framer-motion";
 import type { Project } from "@/lib/types";
-import { Halftone, RegMark } from "@/components/ui/Print";
+import { Halftone } from "@/components/ui/Print";
 import { ScrollRail } from "@/components/ui/ScrollRail";
 import { ProjectNavScroller } from "./_components/ProjectNavScroller";
 import { ProjectDossier } from "./_components/ProjectDossier";
@@ -95,8 +95,6 @@ export function ProjectsSection({
           <Halftone
             className="inset-0 text-foreground/[0.16] [mask-image:radial-gradient(ellipse_at_top_right,black_30%,transparent_88%)]"
           />
-          <RegMark className="right-5 top-5 hidden sm:block" />
-          <RegMark className="bottom-5 left-5 hidden lg:block" />
 
           <div ref={scrollerRef} className="scroll-sleek relative h-full w-full overflow-y-auto overflow-x-hidden">
             <AnimatePresence initial={false} mode="wait">

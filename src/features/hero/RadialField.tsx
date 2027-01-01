@@ -2,7 +2,7 @@
 
 import { useMemo, type RefObject } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Halftone, RegMark } from "@/components/ui/Print";
+import { Halftone } from "@/components/ui/Print";
 
 export function GlassesDisc({
   show = true,
@@ -84,12 +84,6 @@ export function RadialField() {
           <span className="pr-24">BASTEN ANDIKA SALIM</span>
         </div>
       </div>
-
-      {/* Corner registration marks */}
-      <RegMark className="left-3 top-3 text-foreground/30 sm:left-4 sm:top-4" />
-      <RegMark className="right-3 top-3 text-foreground/30 sm:right-4 sm:top-4" />
-      <RegMark className="bottom-3 left-3 text-foreground/30 sm:bottom-4 sm:left-4" />
-      <RegMark className="bottom-3 right-3 text-foreground/30 sm:bottom-4 sm:right-4" />
     </div>
   );
 }
