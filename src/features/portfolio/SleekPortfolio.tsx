@@ -549,10 +549,10 @@ export function SleekPortfolio({
 
           <div className="relative z-10 mx-auto my-auto w-full max-w-5xl px-5 sm:px-8">
             <div className="flex flex-col gap-7 sm:gap-9">
-              {/* Full-width single-line nameplate with roles anchored above the right side */}
+              {/* Full-width single-line nameplate with roles anchored above the left side */}
               <div className="flex flex-col gap-2.5 sm:gap-3">
                 <p
-                  className="hero-stagger text-balance text-sm font-medium text-accent-strong sm:text-base md:self-end md:whitespace-nowrap md:text-right md:text-lg"
+                  className="hero-stagger text-balance text-sm font-medium text-accent-strong sm:text-base md:whitespace-nowrap md:text-lg"
                   style={staggerStyle(0)}
                 >
                   {roles.join(" · ")}
