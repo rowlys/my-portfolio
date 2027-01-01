@@ -237,12 +237,12 @@ export function FloatingHud({
         className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] origin-left bg-accent"
       />
 
-      <header className="pointer-events-none fixed inset-x-0 top-3 z-40 px-2 min-[380px]:px-3 sm:top-5 sm:px-8">
+      <header className="pointer-events-none fixed inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-40 px-2 min-[380px]:px-3 sm:top-5 sm:px-8">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-1.5 min-[380px]:gap-2">
           {/* Main floating navigation capsule */}
           <nav
             aria-label="Page sections"
-            className="scrollbar-hide pointer-events-auto min-w-0 overflow-x-auto rounded-full bg-panel/92 p-1 shadow-[var(--shadow-hud)] ring-1 ring-foreground/12 backdrop-blur-md sm:p-1.5"
+            className="scrollbar-hide pointer-events-auto min-w-0 overflow-x-auto rounded-full bg-panel/92 p-0.5 shadow-[var(--shadow-hud)] ring-1 ring-foreground/12 backdrop-blur-md min-[380px]:p-1 sm:p-1.5"
           >
             <div ref={trackRef} className="relative flex w-max items-center gap-0 min-[380px]:gap-0.5 sm:gap-1">
               {/* Solid accented liquid capsule indicator (paint-only clip-path, zero layout reflow) */}
@@ -268,7 +268,7 @@ export function FloatingHud({
                     data-hud-section={section.id}
                     aria-current={isActive ? "location" : undefined}
                     onClick={() => onSelectSection(section.id)}
-                    className={`relative z-10 inline-flex min-h-11 cursor-pointer items-center whitespace-nowrap rounded-full px-2 py-1.5 text-xs font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent min-[380px]:px-2.5 sm:min-h-9 sm:px-4 sm:text-[0.8125rem] [@media(pointer:coarse)]:min-h-11 ${
+                    className={`relative z-10 inline-flex min-h-11 cursor-pointer items-center whitespace-nowrap rounded-full px-1.5 py-1.5 text-[11px] font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent min-[380px]:px-2.5 min-[380px]:text-xs sm:min-h-9 sm:px-4 sm:text-[0.8125rem] [@media(pointer:coarse)]:min-h-11 ${
                       isActive
                         ? "text-background"
                         : "text-foreground-muted hover:text-foreground"

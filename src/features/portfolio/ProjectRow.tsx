@@ -196,26 +196,26 @@ function ProjectMediaStage({
 
   return (
     <div
-      className={`relative flex aspect-[16/10] w-full flex-col justify-between overflow-hidden bg-background-deep p-5 sm:p-6 lg:h-full ${borderClass}`}
+      className={`relative flex min-h-[196px] w-full flex-col justify-between gap-4 overflow-hidden bg-background-deep p-4 sm:aspect-[16/10] sm:p-6 lg:h-full ${borderClass}`}
     >
       <div
         aria-hidden
         className="bg-halftone pointer-events-none absolute right-0 top-0 h-44 w-44 text-accent/[0.09] [mask-image:radial-gradient(circle_at_top_right,black,transparent_72%)]"
       />
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-foreground/10 pb-3 font-mono text-xs text-foreground-subtle">
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-foreground/10 pb-2.5 font-mono text-xs text-foreground-subtle">
         <span>{plate.metaLeft}</span>
         <span className="text-accent-strong">{plate.metaRight}</span>
       </div>
 
       <p
         className={`relative z-10 font-heading text-balance font-semibold leading-tight tracking-[-0.025em] text-foreground ${
-          featured ? "text-2xl sm:text-[1.75rem]" : "text-xl sm:text-2xl"
+          featured ? "text-xl sm:text-[1.75rem]" : "text-lg sm:text-2xl"
         }`}
       >
         {plate.statement}
       </p>
 
-      <div className="relative z-10 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-foreground/10 pt-3 font-mono text-xs text-foreground-muted">
+      <div className="relative z-10 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-foreground/10 pt-2.5 font-mono text-xs text-foreground-muted">
         <span className="inline-flex items-center gap-1.5">
           <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-accent" />
           {plate.facts[0]}

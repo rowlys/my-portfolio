@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import { profile } from "@/content/profile";
 import { SITE_URL } from "@/lib/seo";
@@ -43,6 +43,12 @@ const personJsonLd = {
     "@type": "EducationalOrganization",
     name: profile.education.school,
   },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export const metadata: Metadata = {

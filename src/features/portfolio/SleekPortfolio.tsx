@@ -538,7 +538,7 @@ export function SleekPortfolio({
           ref={heroRef}
           id="about"
           onPointerMove={handleHeroPointerMove}
-          className="hero-ambient relative flex min-h-[88svh] scroll-mt-24 flex-col justify-between overflow-hidden pb-16 pt-28 sm:min-h-[92svh] sm:pb-20 sm:pt-36"
+          className="hero-ambient relative flex min-h-[84svh] scroll-mt-24 flex-col justify-between overflow-hidden pb-16 pt-22 sm:min-h-[90svh] sm:pb-20 sm:pt-32"
         >
           <HeroKineticBackdrop
             heroRef={heroRef}
@@ -547,19 +547,28 @@ export function SleekPortfolio({
             projectTitles={projectTitles}
           />
 
-          <div className="relative z-10 mx-auto my-auto w-full max-w-5xl px-5 sm:px-8">
-            <div className="flex flex-col gap-7 sm:gap-9">
+          <div className="relative z-10 mx-auto my-auto w-full max-w-5xl px-4 min-[380px]:px-5 sm:px-8">
+            <div className="flex flex-col gap-5 sm:gap-9">
               {/* Full-width single-line nameplate with roles anchored above the left side */}
-              <div className="flex flex-col gap-2.5 sm:gap-3">
+              <div className="flex flex-col gap-2 sm:gap-3">
                 <p
-                  className="hero-stagger text-balance text-sm font-medium text-accent-strong sm:text-base md:whitespace-nowrap md:text-lg"
+                  className="hero-stagger flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm font-medium text-accent-strong sm:text-base md:text-lg"
                   style={staggerStyle(0)}
                 >
-                  {roles.join(" · ")}
+                  {roles.map((role, idx) => (
+                    <span key={role} className="inline-flex items-center gap-2 whitespace-nowrap">
+                      {idx > 0 && (
+                        <span aria-hidden className="text-accent/55">
+                          ·
+                        </span>
+                      )}
+                      <span>{role}</span>
+                    </span>
+                  ))}
                 </p>
 
-                <h1 className="overflow-hidden pb-1.5 font-heading text-[clamp(2.35rem,6.4vw,4.9rem)] font-semibold leading-[0.96] tracking-[-0.03em] text-foreground md:whitespace-nowrap">
-                  <span className="hero-mask-line block" style={staggerStyle(80)}>
+                <h1 className="overflow-hidden pb-1 font-heading text-[clamp(2.15rem,6.4vw,4.9rem)] font-semibold leading-[0.98] tracking-[-0.03em] text-foreground md:whitespace-nowrap">
+                  <span className="hero-mask-line block" style={staggerStyle(60)}>
                     {profile.name}
                   </span>
                 </h1>
@@ -569,49 +578,51 @@ export function SleekPortfolio({
               <div
                 aria-hidden
                 className="hero-rule h-px w-full bg-foreground/15"
-                style={staggerStyle(230)}
+                style={staggerStyle(120)}
               />
 
               {/* Balanced 3-column horizontal editorial rail: Bio | Latest Education | GPA */}
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-[1.45fr_0.95fr_auto] md:items-start md:gap-8">
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-[1.45fr_0.95fr_auto] md:items-start md:gap-8">
                 <p
-                  className="hero-stagger max-w-[52ch] text-pretty text-base leading-relaxed text-foreground-muted sm:text-[1.05rem]"
-                  style={staggerStyle(270)}
+                  className="hero-stagger max-w-[52ch] text-pretty text-[0.95rem] leading-relaxed text-foreground-muted sm:text-[1.05rem]"
+                  style={staggerStyle(150)}
                 >
                   {profile.about}
                 </p>
 
-                <div
-                  className="hero-stagger flex flex-col gap-1 md:border-l md:border-foreground/12 md:pl-7"
-                  style={staggerStyle(320)}
-                >
-                  <span className="text-xs font-medium text-foreground-subtle">
-                    Latest Education
-                  </span>
-                  <span className="text-pretty text-sm font-medium leading-snug text-foreground">
-                    {profile.education.program}
-                  </span>
-                  <span className="text-pretty text-sm leading-snug text-foreground-muted">
-                    {profile.education.school}
-                  </span>
-                </div>
+                <div className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-[1fr_auto] min-[360px]:items-start md:contents">
+                  <div
+                    className="hero-stagger flex flex-col gap-1 md:border-l md:border-foreground/12 md:pl-7"
+                    style={staggerStyle(190)}
+                  >
+                    <span className="text-xs font-medium text-foreground-subtle">
+                      Latest Education
+                    </span>
+                    <span className="text-pretty text-sm font-medium leading-snug text-foreground">
+                      {profile.education.program}
+                    </span>
+                    <span className="text-pretty text-sm leading-snug text-foreground-muted">
+                      {profile.education.school}
+                    </span>
+                  </div>
 
-                <div
-                  className="hero-stagger flex flex-col gap-1 md:border-l md:border-foreground/12 md:pl-7"
-                  style={staggerStyle(360)}
-                >
-                  <span className="text-xs font-medium text-foreground-subtle">GPA</span>
-                  <span className="font-mono text-lg font-semibold tabular-nums leading-tight text-foreground">
-                    {profile.education.gpa.toFixed(2)}
-                    <span className="text-sm font-normal text-foreground-subtle"> / 4.00</span>
-                  </span>
+                  <div
+                    className="hero-stagger flex flex-col gap-1 md:border-l md:border-foreground/12 md:pl-7"
+                    style={staggerStyle(220)}
+                  >
+                    <span className="text-xs font-medium text-foreground-subtle">GPA</span>
+                    <span className="font-mono text-lg font-semibold tabular-nums leading-tight text-foreground">
+                      {profile.education.gpa.toFixed(2)}
+                      <span className="text-sm font-normal text-foreground-subtle"> / 4.00</span>
+                    </span>
+                  </div>
                 </div>
               </div>
 
               {/* Full-width bottom action rail: CTAs + copyable email on left, scroll cue on right */}
               <div
-                className="hero-stagger flex flex-col justify-between gap-4 border-t border-foreground/10 pt-5 lg:flex-row lg:items-center"
-                style={staggerStyle(400)}
+                className="hero-stagger flex flex-col justify-between gap-3.5 border-t border-foreground/10 pt-4 sm:gap-4 sm:pt-5 md:flex-row md:items-center"
+                style={staggerStyle(250)}
               >
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5">
                   <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5">
@@ -886,7 +897,7 @@ export function SleekPortfolio({
 
       {/* Decisive Closing Footer */}
       <footer className="border-t border-foreground/12 bg-background">
-        <div className="mx-auto max-w-5xl px-5 py-14 sm:px-8 sm:py-16">
+        <div className="mx-auto max-w-5xl px-4 pb-[max(3.5rem,env(safe-area-inset-bottom))] pt-14 min-[380px]:px-5 sm:px-8 sm:py-16">
           <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <div className="flex max-w-lg flex-col gap-3">
               <p className="font-heading text-2xl font-semibold tracking-[-0.025em] text-foreground sm:text-3xl">
