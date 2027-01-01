@@ -16,9 +16,9 @@ export function NavArrowButton({
       type="button"
       aria-label={ariaLabel}
       onClick={onClick}
-      className={`shrink-0 px-1 font-display ${size} leading-none text-accent/50 transition-colors duration-150 hover:text-accent focus-visible:text-accent focus-visible:outline-none`}
+      className={`inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center font-display ${size} leading-none text-accent transition-colors duration-150 hover:text-accent-strong focus-visible:text-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`}
     >
-      {direction === "left" ? "<" : ">"}
+      <span aria-hidden>{direction === "left" ? "<" : ">"}</span>
     </button>
   );
 }

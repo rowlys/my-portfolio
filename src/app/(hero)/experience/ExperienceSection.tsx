@@ -27,14 +27,13 @@ function useAnchorPoints(count: number) {
     if (!container) return;
 
     const measure = () => {
-      const containerRect = container.getBoundingClientRect();
       const next: Point[] = [];
-      for (const node of nodeRefs.current) {
+      for (let i = 0; i < count; i++) {
+        const node = nodeRefs.current[i];
         if (!node) return;
-        const rect = node.getBoundingClientRect();
         next.push({
-          x: rect.left + rect.width / 2 - containerRect.left,
-          y: rect.top + rect.height / 2 - containerRect.top,
+          x: node.offsetLeft + node.offsetWidth / 2,
+          y: node.offsetTop + node.offsetHeight / 2,
         });
       }
       setPoints(next);

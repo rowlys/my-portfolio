@@ -1,47 +1,103 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: light dark;
+
   --background: #fdfcf8;
-  --background-deep: #f0eee6;
+  --background-elevated: #f5f2e9;
+  --background-deep: #ece8dc;
   --foreground: #111411;
+  --foreground-muted: #3e453e;
+  --foreground-subtle: #576057;
 
   --panel: #ffffff;
   --panel-border: #111411;
+  --panel-sheen: rgba(255, 255, 255, 0.9);
 
   --accent: #15803d;
-  --accent-strong: #166534;
+  --accent-strong: #14532d;
   --accent-soft: #86efac;
+  --accent-surface: rgba(21, 128, 61, 0.08);
+  --ambient-glow: rgba(21, 128, 61, 0.11);
+  --hero-marquee-stroke: rgba(17, 20, 17, 0.11);
+
+  --shadow-hud: 0 8px 30px rgba(17, 20, 17, 0.09);
+  --shadow-lightbox: 0 24px 64px rgba(17, 20, 17, 0.16);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-background-elevated: var(--background-elevated);
   --color-background-deep: var(--background-deep);
   --color-foreground: var(--foreground);
+  --color-foreground-muted: var(--foreground-muted);
+  --color-foreground-subtle: var(--foreground-subtle);
   --color-panel: var(--panel);
   --color-panel-border: var(--panel-border);
   --color-accent: var(--accent);
   --color-accent-strong: var(--accent-strong);
   --color-accent-soft: var(--accent-soft);
+  --color-accent-surface: var(--accent-surface);
 
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-heading);
+  --font-mono: var(--font-ibm-mono);
   --font-display: var(--font-bebas-neue);
   --font-hero-menu: var(--font-hero-menu);
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0c0a;
-    --background-deep: #050604;
-    --foreground: #f5f7f2;
+  :root:not([data-theme="light"]) {
+    --background: #090b09;
+    --background-elevated: #0e120f;
+    --background-deep: #050705;
+    --foreground: #f4f6f1;
+    --foreground-muted: #c2cabf;
+    --foreground-subtle: #96a195;
 
-    --panel: #141815;
+    --panel: #131814;
     --panel-border: #22c55e;
+    --panel-sheen: rgba(255, 255, 255, 0.065);
 
     --accent: #22c55e;
     --accent-strong: #4ade80;
     --accent-soft: #166534;
+    --accent-surface: rgba(34, 197, 94, 0.11);
+    --ambient-glow: rgba(34, 197, 94, 0.16);
+    --hero-marquee-stroke: rgba(244, 246, 241, 0.11);
+
+    --shadow-hud: 0 12px 36px rgba(0, 0, 0, 0.52);
+    --shadow-lightbox: 0 24px 64px rgba(0, 0, 0, 0.65);
   }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --background: #090b09;
+  --background-elevated: #0e120f;
+  --background-deep: #050705;
+  --foreground: #f4f6f1;
+  --foreground-muted: #c2cabf;
+  --foreground-subtle: #96a195;
+
+  --panel: #131814;
+  --panel-border: #22c55e;
+  --panel-sheen: rgba(255, 255, 255, 0.065);
+
+  --accent: #22c55e;
+  --accent-strong: #4ade80;
+  --accent-soft: #166534;
+  --accent-surface: rgba(34, 197, 94, 0.11);
+  --ambient-glow: rgba(34, 197, 94, 0.16);
+  --hero-marquee-stroke: rgba(244, 246, 241, 0.11);
+
+  --shadow-hud: 0 12px 36px rgba(0, 0, 0, 0.52);
+  --shadow-lightbox: 0 24px 64px rgba(0, 0, 0, 0.65);
 }
 
 html {
@@ -57,12 +113,165 @@ html {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  caret-color: var(--accent);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
 }
 
 ::selection {
   background: var(--accent);
   color: var(--background);
+}
+
+/* Crisp top-edge highlight for elevated cards (border + subtle top sheen, never ghost shadow) */
+.surface-card {
+  box-shadow: inset 0 1px 0 var(--panel-sheen);
+}
+
+/* Interactive cursor-tracking hero spotlight (defaults to balanced top-right glow) */
+.hero-ambient {
+  background: radial-gradient(
+    640px circle at var(--mx, 74%) var(--my, 28%),
+    var(--ambient-glow) 0%,
+    transparent 68%
+  );
+}
+
+.hero-marquee-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.25px var(--hero-marquee-stroke);
+}
+
+.hero-marquee-mask {
+  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+}
+
+/* Scroll View focal hero arrival (CSS-driven so SSR stays visible without JS) */
+@keyframes hero-mask-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 110%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hero-rule-draw {
+  from {
+    opacity: 0.15;
+    transform: scaleX(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes scroll-cue-bob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 4px, 0);
+  }
+}
+
+.hero-mask-line {
+  animation: hero-mask-rise 780ms cubic-bezier(0.16, 1, 0.3, 1) var(--stagger-delay, 0ms) both;
+}
+
+.hero-stagger {
+  animation: hero-enter 700ms cubic-bezier(0.16, 1, 0.3, 1) var(--stagger-delay, 0ms) both;
+}
+
+.hero-rule {
+  transform-origin: left center;
+  animation: hero-rule-draw 820ms cubic-bezier(0.16, 1, 0.3, 1) var(--stagger-delay, 160ms) both;
+}
+
+.animate-scroll-cue {
+  animation: scroll-cue-bob 2.2s ease-in-out infinite;
+}
+
+@keyframes skill-note-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.skill-note-enter {
+  animation: skill-note-enter 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Per-item dramatic scroll choreography — SSR default is visible; client arms below-fold items */
+.reveal-item {
+  transition:
+    opacity 720ms cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms),
+    transform 780ms cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms),
+    filter 720ms cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms);
+}
+
+.reveal-item[data-reveal="hidden"] {
+  opacity: 0;
+  transform: translate3d(0, 52px, 0) scale(0.94);
+  filter: blur(5px);
+}
+
+.reveal-item[data-reveal="visible"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  filter: blur(0px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-mask-line,
+  .hero-stagger,
+  .hero-rule,
+  .animate-scroll-cue {
+    animation: none;
+  }
+
+  @keyframes skill-note-enter-reduced {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .skill-note-enter {
+    animation: skill-note-enter-reduced 100ms ease-out both;
+  }
+
+  .reveal-item {
+    transition: opacity 180ms ease-out;
+  }
+
+  .reveal-item[data-reveal="hidden"] {
+    opacity: 0.01;
+    transform: none;
+    filter: none;
+  }
 }
 
 .scrollbar-hide {
@@ -131,32 +340,34 @@ body {
   gap: 0.875rem;
 }
 
-.sleek-mdx h2 {
+.sleek-mdx h4,
+.sleek-mdx h5 {
   margin-top: 0.5rem;
-  font-size: 0.875rem;
+  font-family: var(--font-heading), var(--font-sans), sans-serif;
+  font-size: 0.9375rem;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   color: var(--foreground);
 }
 
 .sleek-mdx p {
-  font-size: 0.925rem;
+  font-size: 0.9375rem;
   line-height: 1.7;
-  color: color-mix(in oklab, var(--foreground) 80%, transparent);
+  color: var(--foreground-muted);
 }
 
 .sleek-mdx ul {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.45rem;
 }
 
 .sleek-mdx li {
   position: relative;
   padding-left: 1rem;
-  font-size: 0.925rem;
+  font-size: 0.9375rem;
   line-height: 1.65;
-  color: color-mix(in oklab, var(--foreground) 80%, transparent);
+  color: var(--foreground-muted);
 }
 
 .sleek-mdx li::before {
@@ -171,7 +382,7 @@ body {
 }
 
 .sleek-mdx a {
-  color: var(--accent);
+  color: var(--accent-strong);
   text-decoration: underline;
   text-underline-offset: 4px;
 }

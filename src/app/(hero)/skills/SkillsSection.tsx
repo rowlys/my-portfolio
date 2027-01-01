@@ -487,6 +487,13 @@ export function SkillsSection({
         return;
       }
 
+      if (selectedSkill && event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        setSelectedSkill(null);
+        return;
+      }
+
       if (selectedSkill && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
         event.preventDefault();
         const skills = activeCategory.skills;
@@ -507,8 +514,8 @@ export function SkillsSection({
       }
     };
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown, true);
+    return () => window.removeEventListener("keydown", handleKeyDown, true);
   }, [activeCategory, activeIndex, selectedSkill, skillCategories]);
 
   if (!activeCategory) {

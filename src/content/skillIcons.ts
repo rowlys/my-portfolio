@@ -4,6 +4,7 @@ export const SKILL_ICON_FILE: Record<string, string> = {
   "C#": "csharp.svg",
   "C++": "cplusplus.svg",
   JavaScript: "javascript.svg",
+  SQL: "sql.svg",
   HTML: "html5.svg",
   CSS: "css.svg",
   Go: "go.svg",

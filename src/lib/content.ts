@@ -21,11 +21,11 @@ export function getAllProjects(): Project[] {
         title: data.title,
         summary: data.summary,
         tags: data.tags ?? [],
-        date: data.date,
+        date: String(data.date ?? ""),
         images: data.images ?? [],
         links: data.links ?? [],
         content,
       } satisfies Project;
     })
-    .sort((a, b) => (a.date < b.date ? 1 : -1));
+    .sort((a, b) => b.date.localeCompare(a.date));
 }
