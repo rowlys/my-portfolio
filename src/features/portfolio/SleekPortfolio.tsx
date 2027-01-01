@@ -11,7 +11,6 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
-import Link from "next/link";
 import {
   motion,
   useReducedMotion,
@@ -25,7 +24,6 @@ import {
   CheckIcon,
   ChevronDownIcon,
   CopyIcon,
-  GamepadIcon,
   MailIcon,
 } from "./Icons";
 import { FloatingHud, HUD_SECTIONS, type HudSectionId } from "./FloatingHud";
@@ -51,7 +49,6 @@ const FEATURED_PROJECT_SLUGS = new Set(["deucery", "varstego"]);
 type DisciplineLane = {
   id: string;
   label: string;
-  summary: string;
   core: readonly string[];
   supporting: readonly string[];
 };
@@ -60,21 +57,22 @@ const DISCIPLINE_LANES: readonly DisciplineLane[] = [
   {
     id: "game-dev",
     label: "Game Development",
-    summary: "Engines, gameplay loops, and interactive systems.",
     core: ["Unity", "C#", "Godot", "C++"],
     supporting: [],
   },
   {
-    id: "backend-systems",
-    label: "Backend & Systems",
-    summary: "APIs, relational & document stores, and containerized services.",
+    id: "backend-web",
+    label: "Backend & Web",
     core: ["Go", "Gin", "Python", "FastAPI", "PostgreSQL", "Docker"],
     supporting: [
       "TypeScript",
+      "JavaScript",
       "Node.js",
       "Express.js",
       "Next.js",
       "React",
+      "HTML",
+      "CSS",
       "MongoDB",
       "SQL",
       "Supabase",
@@ -82,11 +80,10 @@ const DISCIPLINE_LANES: readonly DisciplineLane[] = [
     ],
   },
   {
-    id: "research-narrative",
-    label: "Research & Narrative",
-    summary: "Steganography publishing, system architecture, and game writing.",
-    core: ["Writing", "Scientific Writing", "System Analysis"],
-    supporting: ["JavaScript", "HTML", "CSS", "Problem Solving", "English"],
+    id: "writing-analysis",
+    label: "Writing & Analysis",
+    core: ["Scientific Writing", "Creative Writing", "System Analysis"],
+    supporting: ["Problem Solving", "English"],
   },
 ];
 
@@ -759,13 +756,10 @@ export function SleekPortfolio({
           className="scroll-mt-24 border-t border-foreground/10 bg-background-elevated/60 py-16 sm:py-24"
         >
           <div className="mx-auto max-w-5xl px-5 sm:px-8">
-            <ScrollRevealItem className="flex flex-wrap items-baseline justify-between gap-3">
+            <ScrollRevealItem>
               <h2 className="font-heading text-3xl font-semibold tracking-[-0.025em] text-foreground sm:text-4xl">
                 Stack
               </h2>
-              <p className="text-pretty text-sm text-foreground-subtle">
-                Select any tool to see where I use it.
-              </p>
             </ScrollRevealItem>
 
             {/* Screen-reader live region updates only on explicit selection */}
@@ -784,15 +778,10 @@ export function SleekPortfolio({
                 return (
                   <ScrollRevealItem key={lane.id} delayMs={laneIdx * 100}>
                     <div className="surface-card rounded-2xl border border-foreground/12 bg-panel p-5 sm:p-6">
-                      <div className="grid grid-cols-1 gap-5 md:grid-cols-[220px_1fr] md:gap-8">
-                        <div className="flex flex-col gap-1">
-                          <h3 className="font-heading text-lg font-semibold tracking-[-0.02em] text-foreground">
-                            {lane.label}
-                          </h3>
-                          <p className="text-pretty text-xs leading-relaxed text-foreground-subtle">
-                            {lane.summary}
-                          </p>
-                        </div>
+                      <div className="grid grid-cols-1 gap-4 md:grid-cols-[200px_1fr] md:gap-8">
+                        <h3 className="font-heading text-lg font-semibold tracking-[-0.02em] text-foreground md:pt-2">
+                          {lane.label}
+                        </h3>
 
                         <div className="flex flex-col gap-4">
                           {/* Primary / Core tools */}
@@ -895,53 +884,98 @@ export function SleekPortfolio({
         </section>
       </main>
 
-      {/* Decisive Closing Footer */}
+      {/* Closing Contact & Legal Footer */}
       <footer className="border-t border-foreground/12 bg-background">
-        <div className="mx-auto max-w-5xl px-4 pb-[max(3.5rem,env(safe-area-inset-bottom))] pt-14 min-[380px]:px-5 sm:px-8 sm:py-16">
-          <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
-            <div className="flex max-w-lg flex-col gap-3">
-              <p className="font-heading text-2xl font-semibold tracking-[-0.025em] text-foreground sm:text-3xl">
-                {profile.name}
-              </p>
-              <p className="text-pretty text-sm leading-relaxed text-foreground-muted">
+        <div className="mx-auto max-w-5xl px-4 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-14 min-[380px]:px-5 sm:px-8 sm:pb-12 sm:pt-20">
+          <div className="grid grid-cols-1 gap-10 md:grid-cols-[1.15fr_0.85fr] md:items-start md:gap-12">
+            {/* Left: Closing headline + direct email action */}
+            <div className="flex max-w-md flex-col gap-3.5">
+              <h2 className="font-heading text-2xl font-semibold tracking-[-0.025em] text-foreground sm:text-3xl">
+                Let&apos;s work together
+              </h2>
+              <p className="text-pretty text-sm leading-relaxed text-foreground-muted sm:text-[0.95rem]">
                 Open to backend engineering, game development, and narrative writing
                 collaborations.
               </p>
-              <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                {emailLink && (
+              {emailLink && (
+                <div className="flex flex-wrap items-center gap-2 pt-1">
                   <a
                     href={emailLink.href}
                     className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-5 py-2 text-sm font-medium text-background transition-[opacity,transform] duration-150 hover:opacity-92 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transform-none"
                   >
                     <MailIcon className="h-4 w-4" />
-                    <span>{emailAddress}</span>
+                    <span>Send an email</span>
                   </a>
-                )}
-
-                <Link
-                  href="/arcade"
-                  className="group/foot-arcade inline-flex min-h-11 items-center gap-2 rounded-full border border-foreground/15 bg-panel px-4 py-2 text-sm font-medium text-foreground transition-[color,border-color,transform] duration-150 hover:border-accent hover:text-accent active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transform-none"
-                >
-                  <GamepadIcon className="h-4 w-5 text-accent transition-transform duration-200 group-hover/foot-arcade:-rotate-12 motion-reduce:transform-none" />
-                  <span>Gamify</span>
-                </Link>
-              </div>
+                  <button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-foreground/15 bg-panel px-4 py-2 font-mono text-xs font-medium text-foreground-muted transition-[color,border-color,transform] duration-150 hover:border-accent hover:text-accent active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transform-none"
+                  >
+                    {copiedEmail ? (
+                      <>
+                        <CheckIcon className="h-3.5 w-3.5 text-accent" />
+                        <span>Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <CopyIcon className="h-3.5 w-3.5" />
+                        <span>Copy email</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 text-sm text-foreground-muted">
-              {otherLinks.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex min-h-11 items-center gap-1 rounded-md px-2 py-2 transition-colors duration-150 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                >
-                  <span>{link.label}</span>
-                  <ArrowUpRightIcon className="h-3.5 w-3.5 text-foreground-subtle" />
-                </a>
-              ))}
-            </div>
+            {/* Right: Structured Contact directory */}
+            <dl className="flex flex-col divide-y divide-foreground/10 border-y border-foreground/10 text-sm">
+              {emailAddress && (
+                <div className="flex items-center justify-between gap-4 py-3.5">
+                  <dt className="text-xs font-medium text-foreground-subtle">Email</dt>
+                  <dd>
+                    <a
+                      href={`mailto:${emailAddress}`}
+                      className="inline-flex min-h-9 items-center font-mono text-xs font-medium text-foreground transition-colors duration-150 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:text-[0.8125rem]"
+                    >
+                      {emailAddress}
+                    </a>
+                  </dd>
+                </div>
+              )}
+
+              {otherLinks.map((link) => {
+                const handle = link.href.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+                return (
+                  <div key={link.href} className="flex items-center justify-between gap-4 py-3.5">
+                    <dt className="text-xs font-medium text-foreground-subtle">{link.label}</dt>
+                    <dd>
+                      <a
+                        href={link.href}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="group/contact inline-flex min-h-9 items-center gap-1.5 font-mono text-xs font-medium text-foreground transition-colors duration-150 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:text-[0.8125rem]"
+                      >
+                        <span>{handle}</span>
+                        <ArrowUpRightIcon className="h-3.5 w-3.5 text-foreground-subtle transition-[color,transform] duration-150 group-hover/contact:translate-x-0.5 group-hover/contact:-translate-y-0.5 group-hover/contact:text-accent motion-reduce:transform-none" />
+                      </a>
+                    </dd>
+                  </div>
+                );
+              })}
+            </dl>
+          </div>
+
+          {/* Bottom copyright & back-to-top bar */}
+          <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-foreground/10 pt-6 text-xs text-foreground-subtle sm:flex-row sm:items-center">
+            <p>&copy; 2026 {profile.name}. All rights reserved.</p>
+            <button
+              type="button"
+              onClick={() => handleSelectSection("about")}
+              className="group/top inline-flex min-h-11 cursor-pointer items-center gap-1.5 font-mono text-xs text-foreground-subtle transition-colors duration-150 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:min-h-9"
+            >
+              <span>Back to top</span>
+              <ChevronDownIcon className="h-3.5 w-3.5 rotate-180 text-accent transition-transform duration-150 group-hover/top:-translate-y-0.5 motion-reduce:transform-none" />
+            </button>
           </div>
         </div>
       </footer>

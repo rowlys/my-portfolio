@@ -95,13 +95,13 @@ export function SectionOverlay({
     openControlsRef.current?.stop();
     if (prefersReducedMotion) {
       radiusPx.set(0);
-      router.push("/arcade");
+      router.push("/play");
       return;
     }
     animate(radiusPx, 0, {
       duration: EXIT_RIPPLE_DURATION,
       ease: RIPPLE_EASE,
-      onComplete: () => router.push("/arcade"),
+      onComplete: () => router.push("/play"),
     });
   }, [prefersReducedMotion, radiusPx, router]);
 
@@ -134,7 +134,7 @@ export function SectionOverlay({
       >
         <BackLink
           ref={backRef}
-          href="/arcade"
+          href="/play"
           className={`absolute left-5 z-20 sm:left-8 ${bare ? "top-5 sm:top-6" : "top-5 sm:top-8"}`}
           onNavigate={handleBackLinkNavigate}
         >

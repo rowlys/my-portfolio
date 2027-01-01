@@ -19,7 +19,7 @@ export const skillCategories: SkillCategory[] = [
   {
     id: "misc",
     label: "Other Skills",
-    skills: ["English", "Writing", "Scientific Writing", "Problem Solving", "System Analysis"],
+    skills: ["English", "Scientific Writing", "Creative Writing", "Problem Solving", "System Analysis"],
   },
 ];
 
@@ -54,8 +54,8 @@ export const skillDescriptions: Record<string, string> = {
 
   // Other Skills
   English: "Technical documentation, peer-reviewed publishing, and international collaboration.",
-  Writing: "Narrative design, dialogue, and worldbuilding for games and interactive fiction.",
   "Scientific Writing": "Co-authored published steganography research papers (VARStego & BASMEDSECURE).",
+  "Creative Writing": "Narrative design, dialogue, and worldbuilding for games and interactive fiction.",
   "Problem Solving": "Turning ambiguous technical and game-design constraints into shippable builds.",
   "System Analysis": "Mapping logistics, research, and gameplay requirements into clean architectures.",
 };

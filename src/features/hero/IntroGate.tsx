@@ -51,7 +51,7 @@ function useHydrated() {
 export function IntroGate() {
   const pathname = usePathname();
   const prefersReducedMotion = useReducedMotion();
-  const [play] = useState(() => pathname === "/arcade" && getIntroPhase() === "boot");
+  const [play] = useState(() => pathname === "/play" && getIntroPhase() === "boot");
   const mounted = useHydrated();
   const [fontsReady, setFontsReady] = useState(false);
   const [modelReady, setModelReady] = useState(false);

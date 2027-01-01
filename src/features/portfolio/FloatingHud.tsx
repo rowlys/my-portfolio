@@ -298,7 +298,7 @@ export function FloatingHud({
             </button>
 
             <Link
-              href="/arcade"
+              href="/play"
               aria-label="Gamify — open interactive 3D portfolio"
               className="group/arcade inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full bg-panel/92 px-2.5 text-xs font-medium text-foreground shadow-[var(--shadow-hud)] ring-1 ring-foreground/12 backdrop-blur-md transition-[color,transform] duration-150 hover:text-accent hover:ring-accent active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transform-none min-[440px]:px-3.5 sm:px-4"
             >
